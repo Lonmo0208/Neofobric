@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.26w14a.138-26w14a-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0-rc-1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "url": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "size": 428901,
+          "sha512": "57081a5068522d6320321d7716b433243994a2ed026045fe9dd03990c1c96152f255383fdfbb9e9f8f550687221f942c22226f8960d61f6299c467a5b3613b75",
+          "sha256": "845f8fb2cf55e64f7fb855482f639fe4aa8afa2c61b557f75c62422bd0dcd7a9",
+          "sha1": "30e35c67dc6d62e01b91c48dc1264b80dc759198",
+          "md5": "72c7f592728686436cfac62138a9802c"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "url": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "size": 428901,
+          "sha512": "57081a5068522d6320321d7716b433243994a2ed026045fe9dd03990c1c96152f255383fdfbb9e9f8f550687221f942c22226f8960d61f6299c467a5b3613b75",
+          "sha256": "845f8fb2cf55e64f7fb855482f639fe4aa8afa2c61b557f75c62422bd0dcd7a9",
+          "sha1": "30e35c67dc6d62e01b91c48dc1264b80dc759198",
+          "md5": "72c7f592728686436cfac62138a9802c"
+        }
+      ]
+    }
+  ]
+}

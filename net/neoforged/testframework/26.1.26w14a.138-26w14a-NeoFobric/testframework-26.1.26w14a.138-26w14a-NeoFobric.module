@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "testframework",
+    "version": "26.1.26w14a.138-26w14a-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0-rc-1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "testframework-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "url": "testframework-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "size": 548816,
+          "sha512": "7ed89c1b5f66b5701fd2bbf01fa880652b3e33a0b8bc28252ff3e5fe50120f895ea5dd67dae178c42b26fa9f696ca0f71ddb0ac254d3685e575a5114e0d550a2",
+          "sha256": "d6c6748a8723f0b242c6791d0f6039a17188049ad54c5cbd6e0d4926983346d9",
+          "sha1": "0f37d5692f843b5e65870a44b2ffb34a1aad0d9b",
+          "md5": "5722341e281327e08094647d7c233f6d"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "testframework-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "url": "testframework-26.1.26w14a.138-26w14a-NeoFobric.jar",
+          "size": 548816,
+          "sha512": "7ed89c1b5f66b5701fd2bbf01fa880652b3e33a0b8bc28252ff3e5fe50120f895ea5dd67dae178c42b26fa9f696ca0f71ddb0ac254d3685e575a5114e0d550a2",
+          "sha256": "d6c6748a8723f0b242c6791d0f6039a17188049ad54c5cbd6e0d4926983346d9",
+          "sha1": "0f37d5692f843b5e65870a44b2ffb34a1aad0d9b",
+          "md5": "5722341e281327e08094647d7c233f6d"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "testframework-26.1.26w14a.138-26w14a-NeoFobric-sources.jar",
+          "url": "testframework-26.1.26w14a.138-26w14a-NeoFobric-sources.jar",
+          "size": 356556,
+          "sha512": "e12cab683ce389989c9d0f8b4b924494fefaf903c431095569e23310095d786b250bc4689f3edb5018901298091610650c41dcb14485c5488790631fb8901088",
+          "sha256": "4c7c9861e3c60ba03f53d9b7a66fc09d648b145351d78b4c0f9bb7d4e4cfb3f8",
+          "sha1": "2c22e538edd6488427abfec9614b6143a0f93a92",
+          "md5": "f1107ae6c0ba5e00ca0b2dd7332d100d"
+        }
+      ]
+    }
+  ]
+}
