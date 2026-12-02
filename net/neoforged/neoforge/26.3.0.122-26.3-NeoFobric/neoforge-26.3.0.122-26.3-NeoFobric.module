@@ -112,11 +112,11 @@
         {
           "name": "neoforge-26.3.0.122-26.3-NeoFobric-installer.jar",
           "url": "neoforge-26.3.0.122-26.3-NeoFobric-installer.jar",
-          "size": 14300585,
-          "sha512": "50a53a8d13e38e4cdb66a8d93272b17d9d3f5bd521ce60fe13eb9ac2c16b68d35dbd2640e28dff6c36d7ee86c992621decfb62b5b4a83b3420f06c4276e2fed3",
-          "sha256": "c7a778203b9fe1f5e2423d25f514cfacf74bc98fa61178b1a931fca0b6ff86df",
-          "sha1": "5356225277b345d5565f848d3059720797e64971",
-          "md5": "0ec4ac032ee557ea745bb775c32e2a85"
+          "size": 14300590,
+          "sha512": "7bba48a83a37cb4d45e10b76a08bed1e7430f48181a2723d5f9d28008d9308bae8ac9bd65db63eaaf2c2d08a55a06394178f050d2989b794c0ffe58e0c553f05",
+          "sha256": "1e818151422667eba5991d409387cbc6ca5bc2fd4263da8bc34ceed104d1f625",
+          "sha1": "0730c47bd28c82c6fa794110da0fad821e91c317",
+          "md5": "5eac08ae241febe73bad22f678a14464"
         }
       ],
       "capabilities": [
@@ -676,11 +676,11 @@
         {
           "name": "neoforge-26.3.0.122-26.3-NeoFobric-changelog.txt",
           "url": "neoforge-26.3.0.122-26.3-NeoFobric-changelog.txt",
-          "size": 0,
-          "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-          "md5": "d41d8cd98f00b204e9800998ecf8427e"
+          "size": 160005,
+          "sha512": "90f70d4790767a7bfc2b046ed52d370e6ca7d6f12352dd12020c8662296b6cdaeef045b63989df5f1601d4ec7afeb30f1f856820d2b46fa811109198c7fcbffa",
+          "sha256": "b642239aad57860c2bfd1d11f264f906831b8db597292ef84249597462b0fb57",
+          "sha1": "e67b79263a7493c67905c0e7ecf6cf37f1eb3340",
+          "md5": "684b5ce19491fe3400dbc5188adfb5d5"
         }
       ]
     }
