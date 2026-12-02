@@ -24,6 +24,7 @@
   <scm>
     <connection>scm:git:git://github.com/NeoForged/NeoForge.git</connection>
     <developerConnection>scm:git:git@github.com:NeoForged/NeoForge.git</developerConnection>
+    <tag>9766ee70907c51f56408ad0bce7f4eae265f08a2</tag>
     <url>https://github.com/NeoForged/NeoForge</url>
   </scm>
   <issueManagement>

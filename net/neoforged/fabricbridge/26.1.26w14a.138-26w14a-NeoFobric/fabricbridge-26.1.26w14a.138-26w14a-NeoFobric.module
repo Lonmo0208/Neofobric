@@ -27,11 +27,11 @@
         {
           "name": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
           "url": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
-          "size": 428901,
-          "sha512": "57081a5068522d6320321d7716b433243994a2ed026045fe9dd03990c1c96152f255383fdfbb9e9f8f550687221f942c22226f8960d61f6299c467a5b3613b75",
-          "sha256": "845f8fb2cf55e64f7fb855482f639fe4aa8afa2c61b557f75c62422bd0dcd7a9",
-          "sha1": "30e35c67dc6d62e01b91c48dc1264b80dc759198",
-          "md5": "72c7f592728686436cfac62138a9802c"
+          "size": 428898,
+          "sha512": "09b0feae86a1a33aa561a6e8f8bc72b11fad36263f35073a710f27e00a73070a51e4bf0e601fd1de877108933725ed2c94a662b94da907566e1c95da75dabd4c",
+          "sha256": "966010aa17f25c5f1eabf069bf01e958dad36be4fc48f222fe7bbc2a5afec19e",
+          "sha1": "0d22e4541c1e0bbd0a678cfa2a7aabf8a0a5ea4b",
+          "md5": "8e1acbb20ec8a10b0a598687acaace6d"
         }
       ]
     },
@@ -48,11 +48,11 @@
         {
           "name": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
           "url": "fabricbridge-26.1.26w14a.138-26w14a-NeoFobric.jar",
-          "size": 428901,
-          "sha512": "57081a5068522d6320321d7716b433243994a2ed026045fe9dd03990c1c96152f255383fdfbb9e9f8f550687221f942c22226f8960d61f6299c467a5b3613b75",
-          "sha256": "845f8fb2cf55e64f7fb855482f639fe4aa8afa2c61b557f75c62422bd0dcd7a9",
-          "sha1": "30e35c67dc6d62e01b91c48dc1264b80dc759198",
-          "md5": "72c7f592728686436cfac62138a9802c"
+          "size": 428898,
+          "sha512": "09b0feae86a1a33aa561a6e8f8bc72b11fad36263f35073a710f27e00a73070a51e4bf0e601fd1de877108933725ed2c94a662b94da907566e1c95da75dabd4c",
+          "sha256": "966010aa17f25c5f1eabf069bf01e958dad36be4fc48f222fe7bbc2a5afec19e",
+          "sha1": "0d22e4541c1e0bbd0a678cfa2a7aabf8a0a5ea4b",
+          "md5": "8e1acbb20ec8a10b0a598687acaace6d"
         }
       ]
     }

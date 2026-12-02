@@ -1,3 +1,7 @@
+ - `26.1.26w14a.138.13` ci: disable the configuration cache for Maven publishing
+ - `26.1.26w14a.138.12` w14a: expose ItemEntity#setFluidMovement without a patch-time AT
+ - `26.1.26w14a.138.11` ci: restore the working Maven publish workflow
+ - `26.1.26w14a.138.10` ci: apply access transformers after NeoForge patches
  - `26.1.26w14a.138.9` ci: apply NeoForge patches before Maven publishing
  - `26.1.26w14a.138.8` ci: ensure the fabric-loader checkout exists on tag builds
  - `26.1.26w14a.138.7` ci: merge Maven versions instead of replacing the repository
@@ -149,27 +153,27 @@
    
    Versions unchanged; not released.
  - `26.1.26w14a.134-26w14a.0` 26.1.26w14a.134
- - `26.1.26w14a.133-26w14a.10` 26w14a: let lazily created modded registries through after the registry event
+ - `26.1.26w14a.133-26w14a.3` 26w14a: let lazily created modded registries through after the registry event
    
    Backport of the 26.3 fix (c1281fdbeb). Fabric-style mods may create their custom registries lazily at first use - legal on Fabric, but under the bridge that first use happens long after NewRegistryEvent and NeoForge's guard turned it into a hard client crash. Log the late creation and let it through; the registry works locally but stays outside the sync snapshots.
- - `26.1.26w14a.133-26w14a.9` 26w14a: do not assume a multipart entity has NeoForge PartEntity parts
+ - `26.1.26w14a.133-26w14a.2` 26w14a: do not assume a multipart entity has NeoForge PartEntity parts
    
    A Fabric multipart implementation (Alex's Mobs' IMultipartOwner) declares isMultipartEntity() and getParts() returning its own PartEntity type. The name-only match satisfies NeoForge's isMultipartEntity() default, but its getParts() stays the interface default null, and the tracking code iterated that null array - a NullPointerException on the server thread as soon as such a mob spawned naturally (world load aborted). Guard the four tracking sites (server start/end, client add/remove) on the array being present; a mod that only matches the name now simply contributes no NeoForge parts.
- - `26.1.26w14a.133-26w14a.8` 26w14a: keep EnchantmentHelper's bare-name target free of overloads
+ - `26.1.26w14a.133-26w14a.1` 26w14a: keep EnchantmentHelper's bare-name target free of overloads
    
    ae2 26.1.13-beta injects into the bare name getItemEnchantmentLevel with an ItemInstance handler. The 26.1.2 compatibility shim had added an ItemStack overload under the same name in the same class, so Mixin resolved both candidates and failed descriptor validation on the ItemStack one - InvalidInjectionException while an integrated server loaded a world. Move the ItemStack overload into a NeoForge superclass (EnchantmentHelper extends EnchantmentHelperCompat): Mixin only searches the target's own methods, so the bare-name target is unambiguous again, while javac still emits EnchantmentHelper as the invocation owner and Curios' INVOKE_ASSIGN anchor on the ItemStack descriptor keeps matching.
- - `26.1.26w14a.133-26w14a.7` Merge branch '26.1.x-backup' into 26w14aCp26-Neofobric
- - `26.1.26w14a.133-26w14a.5` Give Fabric mixin handlers a ClassCastException exit for unweavable companions
+ - `26.1.26w14a.133-26w14a.0` Merge branch '26.1.x-backup' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.132-26w14a.7` Give Fabric mixin handlers a ClassCastException exit for unweavable companions
    
    A Fabric mod pairs a handler casting an object to its own access (duck) interface with a companion mixin implementing that interface on the cast's target type. On FML the companion can only weave inside the TRANSFORMER layer, so one whose target lives outside it - authlib is loaded from the plain application classpath, unnamed and untransformed - never applies, and the raw cast kills the client with a ClassCastException. The path only runs for signed-in accounts (ViaFabricPlus tracking the legacy profile key while the session fetches its key pair), which is why dev runs never hit it. Void handlers holding such a cast now get a try/catch(ClassCastException) exit whose body pops the exception and returns - the state the mod would be in if its companion had failed to apply on real Fabric, which this handler style already tolerates. A per-cast instanceof branch cannot be used because the fail path would have to unwind an operand stack whose depth differs per cast site.
- - `26.1.26w14a.133-26w14a.4` Keep a pack whose metadata read threw inside a listener
+ - `26.1.26w14a.132-26w14a.6` Keep a pack whose metadata read threw inside a listener
    
    A mod hooking Pack.readPackMetadata runs its own work while a pack's metadata is read. When that hook throws (Polytone's pack scan, for instance), vanilla's catch returns null and drops the pack - together with every resource it provides. For a Fabric mod pit that is its whole client assets directory including shaders, which leaves a registered render pipeline without shader sources and the game on a black screen. Register such a pack with default, compatible metadata instead; IOException and JsonParseException keep vanilla's drop.
  - `26.1.2.127` New Crowdin updates (#3649)
- - `26.1.26w14a.133-26w14a.3` Backport the bridge fixes a PCL-built dual-loader mod set exposed
- - `26.1.26w14a.133-26w14a.2` Fix MC279819
- - `26.1.26w14a.133-26w14a.1` Fix MC197201 MC271336 MC272431
- - `26.1.26w14a.133-26w14a.0` 26.1.26w14a.133: backport the 26.3.0.108 bridge fixes and the CropBlock shape shim
+ - `26.1.26w14a.132-26w14a.5` Backport the bridge fixes a PCL-built dual-loader mod set exposed
+ - `26.1.26w14a.132-26w14a.4` Fix MC279819
+ - `26.1.26w14a.132-26w14a.3` Fix MC197201 MC271336 MC272431
+ - `26.1.26w14a.132-26w14a.2` 26.1.26w14a.133: backport the 26.3.0.108 bridge fixes and the CropBlock shape shim
    
    Version bump for the release that carries the FML-side nested-jar
    classification, the platform-nested Fabric view mods, the early
@@ -241,7 +245,7 @@
      cross plants (AO=FALSE) were smooth-lit inside their own block space to about
      a fifth of the light - black grass without a shader pack.
  - `26.1.26w14a.127-26w14a.0` release: 26.1.26w14a.127
- - `26.1.26w14a.126-26w14a.9` bridge: register Fabric mods' resource packs without Fabric API
+ - `26.1.26w14a.126-26w14a.8` bridge: register Fabric mods' resource packs without Fabric API
    
    Backport of 26.3 8486216682. fabric-resource-loader only exists when the
    player installs Fabric API, so a minimal install (Iris + Sodium only) had no
@@ -249,7 +253,7 @@
    Register the packs from the bridge's own jar registry when Fabric API's
    resource loader is absent; build each Pack directly because a Fabric mod jar
    carries no pack.mcmeta.
- - `26.1.26w14a.126-26w14a.8` bridge: install Sodium's mod-info fallback from the bridge's own first tick
+ - `26.1.26w14a.126-26w14a.7` bridge: install Sodium's mod-info fallback from the bridge's own first tick
    
    Backport of 26.3 cd8d1eb8dc. The fallback was armed through Fabric API's
    ClientTickEvents, which the bridge does not bundle: a minimal install
@@ -259,7 +263,7 @@
    from the Minecraft constructor, after the hand-off. Inject a clientTick() call
    at the head of Minecraft#tick() and install the merged FML+Fabric lookup on
    the first tick.
- - `26.1.26w14a.126-26w14a.7` 26w14aCp26: never stub a platform-provided frame type into the composite, and find the FML layer on isolated installs
+ - `26.1.26w14a.126-26w14a.6` 26w14aCp26: never stub a platform-provided frame type into the composite, and find the FML layer on isolated installs
    
    Backport of the 26.3 fix (e1ab8db05a): a minimal mod set (only iris plus one
    FML mod) died at layer resolution in production - iris's rewritten mixin
@@ -270,8 +274,8 @@
    covered <gameDir>/libraries, which an isolated per-version install does not
    have; the scan now walks the parent and grandparent libraries as well plus a
    flat game directory, and the stub pass skips platform-provided packages.
- - `26.1.26w14a.126-26w14a.6` Merge branch '26w14aCp26-Neofobric' of https://github.com/Lonmo0208/NeoForge-NeoFobric into 26w14aCp26-Neofobric
- - `26.1.26w14a.126-26w14a.2` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
+ - `26.1.26w14a.126-26w14a.5` Merge branch '26w14aCp26-Neofobric' of https://github.com/Lonmo0208/NeoForge-NeoFobric into 26w14aCp26-Neofobric
+ - `26.1.26w14a.126-26w14a.1` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
    
    The mixin reference checker (brought over from the 26.2 line) scanned all 439
    26.1.2 mods against this build and found two 26w14a signature drifts whose
@@ -292,7 +296,7 @@
    @At silently fails there as well. The overload is a superset of 26.1.2's API
    surface, not a 26.1.2 shape restoration; say so in the comment (Frog.canEat,
    by contrast, is a genuine restoration - lithium's @At resolves on 26.1.2).
- - `26.1.26w14a.126-26w14a.4` 26w14aCp26: archive the four-line mixin audit reports
+ - `26.1.26w14a.126-26w14a.3` 26w14aCp26: archive the four-line mixin audit reports
    
    26w14aCp26 (26.1.26w14a.126 jar x 439 mods): 83 missing / 12 @At after the two
    fixes; 26.1.2-NeoFobric (26.1.2.127 jar x 439 raw mods): 79 / 12; 26.2-NeoFobric
@@ -302,14 +306,14 @@
    field type restore vs ModernFix's Map-typed @Shadow) is a physical conflict that
    fails soft on both 26.2 and 26.3. Also re-remove a stray /tools ignore that
    reappeared and shadows the mixin-targets white-list.
- - `26.1.26w14a.126-26w14a.3` 26w14aCp26: correct the getItemEnchantmentLevel overload's rationale
+ - `26.1.26w14a.126-26w14a.2` 26w14aCp26: correct the getItemEnchantmentLevel overload's rationale
    
    The 26.1.2.127 joined jar shows getItemEnchantmentLevel takes ItemInstance on
    the 26.1.2 line too - ItemInstance is not a snapshot invention, and Curios'
    @At silently fails there as well. The overload is a superset of 26.1.2's API
    surface, not a 26.1.2 shape restoration; say so in the comment (Frog.canEat,
    by contrast, is a genuine restoration - lithium's @At resolves on 26.1.2).
- - `26.1.26w14a.126-26w14a.2` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
+ - `26.1.26w14a.126-26w14a.1` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
    
    The mixin reference checker (brought over from the 26.2 line) scanned all 439
    26.1.2 mods against this build and found two 26w14a signature drifts whose
@@ -322,8 +326,8 @@
    mod-anchored call sites. unresolvedAtTargets 14 -> 12; the remaining game-class
    entry (BlockState.getFriction(Level,...)) fails on the 26.1.2 line too and is
    the mod's own descriptor mismatch. Server suite 100/100 after the change.
- - `26.1.26w14a.126-26w14a.1` 26w14aCp26: restore the branch version in the README
- - `26.1.26w14a.126-26w14a.0` 26w14aCp26: keep the branch version on the artifact, declare the 26.1.2 line to FML
+ - `26.1.26w14a.126-26w14a.0` 26w14aCp26: restore the branch version in the README
+ - `26.1.2.128-26w14a.1` 26w14aCp26: keep the branch version on the artifact, declare the 26.1.2 line to FML
  - `26.1.2.128-26w14a.0` 26w14aCp26: assume a library the installer cannot find is embedded
  - `26.1.26w14a-herdcraft.151` 26w14aCp26: keep 26.1.2 mod advancements when their tab root vanished
  - `26.1.26w14a-herdcraft.150` 26w14aCp26: strip the entrypoints of a nested duplicate, and drop two bisection switches
