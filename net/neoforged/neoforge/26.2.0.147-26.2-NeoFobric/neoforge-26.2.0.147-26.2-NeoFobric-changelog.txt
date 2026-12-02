@@ -1,0 +1,1777 @@
+ - `26.2.0.147.7-beta` ci: merge Maven versions instead of replacing the repository
+ - `26.2.0.147.6-beta` ci: fetch tags before generating the changelog
+ - `26.2.0.147.5-beta` ci: generate the real changelog when publishing Maven
+ - `26.2.0.147.4-beta` ci: allow manual Maven publish dispatch
+ - `26.2.0.147.3-beta` ci: publish Maven repository on tag push
+ - `26.2.0.147.2-beta` add maven-publish
+ - `26.2.0.147.1-beta` compat: keep Voxy's forced full GC from stalling world loads
+ - `26.2.0.147.0-beta` Bump version to 26.2.0.147
+ - `26.2.0.146.2-beta` compat: backport The Sift's light-restore guard from 26.3
+   
+   The Sift's SiftChunkSerializerMixin injects at RETURN into
+   SerializableChunkData.read and unconditionally calls setReturnValue() with the
+   chunk it was given. That call cancels the (cancellable) injection point, so
+   every later RETURN handler on read is skipped - including ScalableLux's
+   loadLightHook, which restores the saved block/sky light.
+   
+   Same pointed compatibility as 26.3: redirect that one call to a helper that
+   sets the return value only when SiftTerrainUpgrade.load() actually returned a
+   different chunk. The Sift has no build for 26.2 yet, so this is dormant until
+   one exists.
+ - `26.2.0.146.1-beta` Update gradle.properties
+ - `26.2.0.146.0-beta` Bump version to 26.2.0.146
+ - `26.2.0.145.1-beta` Keep the method name when repointing a <init> selector at the real constructor
+   
+   The repair that moves a name-only <init> injection from the platform's delegating
+   shell onto the constructor that carries the body wrote only the descriptor, so the
+   selector became "(Lnet/...;)V". A bare descriptor is a legal Mixin selector, but the
+   missing-target pass compares name+desc against the target's methods and reads the
+   empty name as a vanished target, then removes the handler.
+   
+   Fabric's ModelBakeryMixin.onReturnInit (the model-loading dispatcher attachment) was
+   dropped that way on 26.3: every CTM definition was parsed while no model was ever
+   wrapped and connected textures silently did nothing. Keeping the <init> name fixes
+   both the selector and the exemption from the drop pass. Backport of 125d2e6ed7.
+ - `26.2.0.145.0-beta` Bump version to 26.2.0.145
+ - `26.2.0.144.1-beta` Fill a custom map's missing colours from the level's map data
+   
+   An item map may keep its own map data (MapItem#getCustomMapData) and sync it over
+   a channel of its own. When the first message on that channel is missed (for
+   example across the login/dimension reconfiguration), the custom data keeps its
+   decorations but has no colours, and the map renders blank even though the
+   ordinary map channel delivered the same map. Reconcile the custom data with the
+   level's map data at render time: only zero pixels are filled, so custom colours
+   always win and fully synced maps are untouched.
+   
+   Re-send a player's maps in full after login and dimension changes.
+   
+   A map's first update after a login or dimension change is a full patch sent from
+   the player's first tick, while the client may still be loading terrain or
+   reconfiguring. When that message is lost only incremental patches follow, so a
+   custom map's client copy can stay without colours. Mark every carried map's whole
+   area dirty again at 10s, 30s and 60s after the join or dimension change; the next
+   sync then carries every colour and the later attempts cover slow client loads.
+ - `26.2.0.144.0-beta` Release 26.2.0.144
+ - `26.2.0.143.10-beta` Let FML load the jars it owns instead of claiming them as located
+   
+   A top-level jar with usable neoforge.mods.toml was logged as left to FML and then
+   fell through to the Fabric duplicate check: its own id is in the set of FML-provided
+   ids, so the bridge claimed the path through ILaunchContext#addLocated. That marks the
+   file as already located and FML's mods-folder locator skips it, so the jar loaded in
+   neither loader. A multiloader jar whose FML and Fabric ids match (player_animation_library)
+   disappeared this way; a jar whose ids differ was also handed to Fabric, where its
+   Fabric-only dependency list could abort the launch.
+   
+   Return after the FML branch, and only treat a Fabric-only jar as a duplicate. A jar
+   routed to Fabric by the placeholder-version fallback is not a duplicate of itself,
+   so keep it from being skipped and claimed as well.
+ - `26.2.0.143.9-beta` Keep FlowerPotBlock's backing field valid and always apply the getter redirect
+   
+   ViaFabricPlus and DynamicCrosshair shadow FlowerPotBlock#potted directly, so
+   the bridge's class tweaker widens the field. The field-to-getter coremod
+   skipped the redirection for widened fields; a class whose constructor keeps the
+   field null then read null in its own methods (the 26.3 crash shape). Always
+   redirect the class's own reads to the getter, and keep the vanilla value in the
+   field as well: the deprecated two-argument constructor stores the potted block
+   again and the empty-pot constructor stores AIR, so Fabric mods that read the
+   field directly also see the right value.
+ - `26.2.0.143.8-beta` Cache Fabric's fluid-behaviour lookup so a new world stops hanging at spawn
+   
+   NeoForge asks Fabric for a fluid's behaviour on every adjacent-block path-type
+   check, which worldgen runs for each fluid block state. When no mod registered a
+   behaviour the scan returned an empty map every time, and each scan built a new
+   foreign-mod class loader from the names of every FML-owned jar - in a large pack
+   the server thread never finished selecting the spawn chunk.
+   
+   - fabricFluidBehavior remembers an empty answer once it is final (no tracked
+     fluids, or the registered tags are bound); non-final empty scans are retried
+     at most once a second instead of once per query.
+   - BridgedLauncher caches the ForeignModHidingLoader per game class loader and
+     foreign-mod generation; FabricJarRegistry caches the foreign file names and
+     bumps the generation only when another jar is left to FML.
+ - `26.2.0.143.7-beta` Fix the blit rectangles in texture-to-texture copies and survive a failed blit
+   
+   width and height are sizes, but the GL backend passed them as the end
+   coordinates of the blit, which is only correct at zero offsets. Pass
+   sourceX/sourceY and destX/destY plus the size instead, as the Vulkan backend
+   already does. Also skip zero-sized copies (some drivers answer them with
+   GL_INVALID_VALUE) and log a failed copy once per texture pair instead of
+   throwing, so a broken capture leaves the destination contents in place rather
+   than taking the client down.
+ - `26.2.0.143.6-beta` Skip GL uniform uploads while no program is bound
+   
+   glUniform* without a current program is a GL no-op, but the AMD OpenGL driver
+   dereferences the missing program and crashes the client. Iris uploads its phase
+   uniforms during the void-sky pass, which runs with no program bound.
+ - `26.2.0.143.5-beta` Warn instead of throwing when a block entity's type lags its block state
+   
+   A mod may construct its block entity and only then switch it to the type that
+   lists the block (EasyMagic builds BaseEnchantingTableContainerBlockEntity for
+   easymagic:minecraft/enchanting_table after super()). Keep the warning so the
+   mismatch is still visible, but do not take the client down.
+ - `26.2.0.143.4-beta` Tolerate client-only entities that never receive a server id
+   
+   ReplayMod's replay camera is a client-side LocalPlayer with id 0; the vanilla
+   guard threw while extracting its render state. Server-side use before
+   assignment still throws.
+ - `26.2.0.143.3-beta` Honour Fabric's RegistryAttribute.SYNCED when a built-in registry is id-synced
+   
+   Fabric mods declare id syncing through Fabric's registry attributes, which the
+   platform never sees. The attachment sync payload then refused the registry with
+   "Cannot use ID syncing for non-synced built-in registry" and dropped the
+   connection (ReplayMod playback). Both sides run the same Fabric mods, so their
+   numerical ids line up the way they do on Fabric.
+ - `26.2.0.143.2-beta` Carry the Java4Shell mitigation in the launcher profile and server args
+   
+   Same change as 26.3: -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics
+   in the generated launcher profile and the server args, mirroring what Fabric's
+   meta injects for CVE-2026-114938 (the AVX-512 accelerated Base64 decoder is
+   memory-unsafe). The replay session-data fix has no target on this branch:
+   ClientSessionData does not exist here.
+   
+   Versions unchanged; not released.
+ - `26.2.0.143.1-beta` Backport the bridge fixes that let Fabric-shaped data and payloads through
+   
+   Same set as the 26.3 branch:
+   - shell mods registered through the bridge's own language loader, with a bus
+     that replays registrations arriving after the platform's window closed, and
+     the catch-up pass unfreezing each registry for the post;
+   - the bridge's own access rules (extendable/mutable) applied when a class is
+     transformed, so a rule that arrives after the class was loaded still applies;
+   - stale nested jars pruned from the per-mod cache;
+   - Fabric API's resource-condition types, custom-ingredient serializers,
+     fabric:biome_modifier registry and networking payload types registered when
+     their entrypoints did not run;
+   - a recipe that still cannot be parsed is skipped instead of failing the whole
+     registry load, its pending holder is dropped before the freeze, and an unbound
+     tag set reads as empty;
+   - Fabric payloads are encoded with Fabric's own codec, so the configuration
+     phase does not kick the client on minecraft:fabric_register;
+   - a pack without readable metadata no longer puts a null pack in the repository.
+   
+   Versions unchanged; not released.
+ - `26.2.0.143.0-beta` 26.2.0.143
+ - `26.2.0.142.1-beta` Let lazily created modded registries through after the registry event
+   
+   Backport of the 26.3 fix (c1281fdbeb). Fabric-style mods may create their custom registries lazily at first use - legal on Fabric, but under the bridge that first use happens long after NewRegistryEvent and NeoForge's guard turned it into a hard client crash. Log the late creation and let it through; the registry works locally but stays outside the sync snapshots.
+ - `26.2.0.142.0-beta` 26.2.0.142
+ - `26.2.0.141.1-beta` 26.2: keep entity equality usable before an id is assigned
+   
+   Backport of the 26.3 fix (518e16b920). Vanilla's Entity.getId() throws while the id is still 0 and equals/hashCode call it; InventoryProfilesNext's client mixin compares the client LocalPlayer with the server player while a world is being entered, and between the login packet and the spawn packet that player has no id. Treat equality as identity while either side is id-less and hash such an entity by identity; getId() keeps its guard.
+ - `26.2.0.141.0-beta` Merge remote-tracking branch 'upstream/26.2.x' into 26.2-NeoFobric
+ - `26.2.0.140.9-beta` Give Fabric mixin handlers a ClassCastException exit for unweavable companions
+   
+   A Fabric mod pairs a handler casting an object to its own access (duck) interface with a companion mixin implementing that interface on the cast's target type. On FML the companion can only weave inside the TRANSFORMER layer, so one whose target lives outside it - authlib is loaded from the plain application classpath, unnamed and untransformed - never applies, and the raw cast kills the client with a ClassCastException. The path only runs for signed-in accounts (ViaFabricPlus tracking the legacy profile key while the session fetches its key pair), which is why dev runs never hit it. Void handlers holding such a cast now get a try/catch(ClassCastException) exit whose body pops the exception and returns - the state the mod would be in if its companion had failed to apply on real Fabric, which this handler style already tolerates. A per-cast instanceof branch cannot be used because the fail path would have to unwind an operand stack whose depth differs per cast site.
+ - `26.2.0.140.8-beta` Keep a pack whose metadata read threw inside a listener
+   
+   A mod hooking Pack.readPackMetadata runs its own work while a pack's metadata is read. When that hook throws (Polytone's pack scan, for instance), vanilla's catch returns null and drops the pack - together with every resource it provides. For a Fabric mod pit that is its whole client assets directory including shaders, which leaves a registered render pipeline without shader sources and the game on a black screen. Register such a pack with default, compatible metadata instead; IOException and JsonParseException keep vanilla's drop.
+ - `26.2.0.95` New Crowdin updates (#3650)
+ - `26.2.0.94` Remove zombie spawning village siege patch (#3727)
+ - `26.2.0.140.7-beta` Backport the bridge fixes a PCL-built dual-loader mod set exposed
+   
+   Same eight defects as the 26.3 branch (commit 3061e1e826 there):
+   
+   - Multi-loader jars whose neoforge.mods.toml still carries "version = ${version}"
+     now run their Fabric build instead of aborting FML discovery.
+   - net.minecraft joins the platform namespaces, so mixin frame stubs cannot make
+     the composite module export net.minecraft.
+   - The FML-side mixin config scan follows META-INF/jarjar/metadata.json and
+     META-INF/jarjar entries (duplicate "fabric-modId" decoration).
+   - No Architectury shell is written when FML's JarJar loads a mod with that id
+     (the class-less shell won JarJar's selection and the real jar never loaded).
+   - A relaxed copy withdraws its dropped nested jars' package contributions.
+   - The Fabric mods view is always used when Fabric mods are present, so a Fabric
+     mod's dependency on a NeoForge-provided library resolves.
+   - FabricBridge splits load() from freeze() and remembers that the mod list is
+     loaded, retrying only the freeze once the game layer exists.
+   - fabric-loader: language adapters fall back to a classloader over the mods'
+     code sources when the target loader cannot see the adapter class.
+ - `26.2.0.140.6-beta` Fix MC279819
+ - `26.2.0.140.5-beta` Fix MC197201 MC271336 MC272431
+ - `26.2.0.140.4-beta` 26.2.0.141: backport the 26.3.0.108 bridge fixes
+   
+   Version bump for the release that carries the FML-side nested-jar
+   classification, the platform-nested Fabric view mods, the early
+   fabric-loader boot, the repeat-freeze guard and the fileless-config
+   filter.
+ - `26.2.0.140.3-beta` README: 26.2 round 11 - 502-mod set with the .108 backport
+   
+   Records the dev run behind the backport: 693 Fabric-side mods, 383 NeoForge
+   mods exposed, world entry, and zero tapestry / ResolutionException /
+   camerapture failures. Both language sections updated.
+ - `26.2.0.140.2-beta` dev client: only quick-play when the invocation asks for it
+   
+   The client run task used to add --quickPlaySingleplayer nb by default, which
+   took the save choice away from whoever runs the client from an IDE. It now
+   stays at the main menu unless -Pneofobric.quickPlayWorld or
+   -Pneofobric.quickPlayServer is passed.
+ - `26.2.0.140.1-beta` 26.3.0.108 fixes backported: FML-side nested jars, early fabric-loader, idempotent freeze
+   
+   - BridgeFabricModLocator: a nested jar that carries a fabric.mod.json but is
+     loaded by FML (manifest FMLModType, or listed in META-INF/jarjar/metadata.json)
+     is FML-side content; the composite module must not export its packages too
+     (PlayerAnimationLibMerged's parser, Camerapture's tapestry).
+   - BridgeFabricModLocator: a Fabric-only library nested in a platform mod is
+     exposed to fabric-loader as a view mod carrying its custom block, so
+     Fabric-side custom-value lookups can see it; the bridge no longer skips it
+     just because its id is already claimed.
+   - FabricBridge.bootEarly(): build and freeze the mod list plus class tweakers
+     before any mod is constructed; bootIfNeeded() keeps the game-class hooks
+     idempotent. CommonModLoader.begin() calls it first.
+   - GameData.freezeData(): skip registries that are already frozen, so reaching
+     the freeze twice still records the frozen snapshot.
+   - ConfigSync: skip server configs that have no file instead of NPE-ing.
+ - `26.2.0.140.0-beta` 26.2: keep duplicate Fabric module copies out of the composite layer
+   
+   Same fix as 26.3 (7051408515): mods that bundle their own Fabric API modules
+   left duplicate package names in the composite layer, which JPMS resolves to a
+   single reader - every Fabric mixin class of the merged modules then failed to
+   load. A copy whose content a newer copy owns now leaves the module list.
+ - `26.2.0.139.0-beta` 26.2: serve only the running Minecraft line's patched game
+   
+   Same fix as 26.3 (16b2e1b5d5): one shared libraries directory holds the patched
+   jars of every NeoFobric line, and "newest first" handed the realigner the other
+   line's game shapes whenever that line was installed more recently. Filter the
+   walk to the running Minecraft's line; serve none when it has no install.
+ - `26.2.0.138.0-beta` 26.2: realign retargeted Redirect handlers' captured arguments
+   
+   Same pass as 26.3 (a643dd8755): a retarget that points an injection selector at
+   the method the anchor moved into can leave the handler describing the old host's
+   parameters, which the injector rejects with an invalid-signature error that
+   takes the whole mixin apply down. The rewrite rebuilds the descriptor and
+   generic signature and renumbers the body's slots by type; scoped to the
+   handlers the allowlisted retarget touches. Dormant on this line until a
+   retarget with drifting parameters actually appears.
+ - `26.2.0.136.1-beta` 26.2: widen plain CallbackInfo handlers to CallbackInfoReturnable on non-void targets
+   
+   Same pass as 26.3 (e240f9ba20): Fabric API builds that inject into a method
+   this tree reshaped to return a value died with a hard CallbackInjector error,
+   leaving a half-woven game class (MixinExtras sugar descriptors stripped
+   mid-apply) that the JVM then rejected with VerifyError. The rewrite only
+   fires when every overload the selector names is non-void and the body never
+   cancels.
+ - `26.2.0.136.0-beta` release: 26.2.0.136
+ - `26.2.0.135.5-beta` 26.2: carry the CTM part's ambient-occlusion flag, not just the quad's
+   
+   Sodium's chunk renderer reads useAmbientOcclusion from the BlockStateModelPart,
+   not from BakedQuad.materialInfo: the helper hardcoded true, so every Continuity
+   cutout model (grass, flowers, cross plants) was smooth-lit inside its own block
+   space. The surrounding grass occluded those quads to about a fifth of the light
+   and they rendered almost black without a shader pack, while Iris's own lighting
+   made them look right with one. Set the part flag from the quads: no quad asking
+   for AO means the part is unoccluded. Verified in the isolated 502-mod instance
+   (shaders off): short grass at -752/153/454 renders green.
+ - `26.2.0.135.4-beta` 26.2: force Sodium's default emitter and keep Continuity's per-quad ambient occlusion
+   
+   Two tint losses, one when the FRAPI emitter runs and one in the bridge's own CTM
+   helper:
+   
+   - Sodium's NeoForge build activates its FRAPI emitter whenever FML can see
+     fabric-renderer-api-v1, a state upstream never reaches; Continuity's quads then
+     go through Fabric's indigo and lose the biome tint. Gate the emitter off in a
+     flattened Sodium copy (backport of 26.1.2's SodiumFrapiGate), keeping the
+     nested jar's own manifest and mods.toml - Sodium 26.2's wrapper is an FML
+     LIBRARY, so the wrapper metadata would register the copy as a library and every
+     dependency would report "sodium is not installed".
+   - The helper's toBakedQuad() call goes through the six-argument MaterialInfo
+     constructor, which defaults ambientOcclusion to true. Continuity marks every
+     cross plant ambientOcclusion=FALSE; without shaders the enforced AO samples the
+     surrounding grass and drives their light to zero, so grass, flowers and leaves
+     render pure black. Rebuild those quads with the quad's own AO flag.
+ - `26.2.0.135.3-beta` 26.2: do not run a nested Fabric duplicate's entrypoints when FML supplies that mod
+   
+   Cloth Config's Fabric build is nested in Cinderscapes and Tom's Storage, and
+   fabric-loader discovers it itself, after the bridge's scan already decided to
+   leave the NeoForge build to FML. Its main/client entrypoints then ran against
+   the platform build's classes: AutoConfig.register threw "Config ... already
+   registered" and the modmenu entrypoint named a class only the Fabric build
+   ships. Skip every entrypoint stage (and the mod-menu link) for a mod id the
+   platform provides.
+ - `26.2.0.135.2-beta` 26.2: walk up the directory tree to find the patched game for mixin targets
+   
+   Backport follow-up to the isolated-install FML layer fix. installedGameContent()
+   looked for libraries/net/neoforged only under the game directory, so an isolated
+   per-version install (game directory = .minecraft/versions/<version>) found no
+   patched game and mixin target resolution fell back to the class path - the
+   *unpatched* versions/<id>.jar. A handler whose anchor NeoForge moved then
+   scanned 0 targets at runtime: c2me-notickvd's MixinWorld killed every isolated
+   launch inside ViaFabricPlus's entrypoint with 'InjectionError ... (0/1)
+   succeeded. Scanned 0 target(s)'. Non-isolated installs resolved against the
+   patched client jar and worked, which is why this only showed up with version
+   isolation enabled. Same three-level walk as the FML layer scan.
+ - `26.2.0.135.1-beta` 26.2: skip hidden duplicates' mixin configs and never let a placeholder version win
+   
+   Backport of 26.3 159083a25 plus a version-compare fix. With two jars sharing
+   one Fabric mod id (smoothscrollingrefurbished 1.7.0 + 1.9.0, amecs' nested
+   amecsapi dummy 'unspecified' vs the real API 1.8.3), the older copy's classes
+   were hidden but its mixin config was still registered - and when the composite
+   handed Mixin the stale config (which content order decides, and the path-hash
+   iteration order differs between isolated and non-isolated installs), Mixin
+   died with 'The specified mixin ... was not found'. The version comparator also
+   sorted the textual 'unspecified' above '1.8.3', hiding the real API
+   implementation in favour of an empty dummy jar.
+   
+   Hidden duplicates' configs are now skipped entirely, and a placeholder
+   version ('unspecified'/'') sorts below any real version.
+ - `26.2.0.135.0-beta` release: 26.2.0.135
+ - `26.2.0.134.32-beta` bridge: register Fabric mods' resource packs without Fabric API
+   
+   Backport of 26.3 8486216682. fabric-resource-loader only exists when the
+   player installs Fabric API, so a minimal install (Iris + Sodium only) had no
+   packs for its Fabric mods and their language files and textures were missing.
+   Register the packs from the bridge's own jar registry when Fabric API's
+   resource loader is absent; build each Pack directly because a Fabric mod jar
+   carries no pack.mcmeta.
+ - `26.2.0.134.31-beta` bridge: install Sodium's mod-info fallback from the bridge's own first tick
+   
+   Backport of 26.3 cd8d1eb8dc. The fallback was armed through Fabric API's
+   ClientTickEvents, which the bridge does not bundle: a minimal install
+   (Iris + Sodium only) failed to arm it and crashed at the end of the loading
+   overlay with 'NPE: Mod with id ... not found in ModList'. The lookup also
+   cannot be wrapped at the entrypoint hand-off - Sodium's NeoForge build sets it
+   from the Minecraft constructor, after the hand-off. Inject a clientTick() call
+   at the head of Minecraft#tick() and install the merged FML+Fabric lookup on
+   the first tick.
+ - `26.2.0.134.30-beta` bridge: never stub a platform-provided frame type into the composite, and find the FML layer on isolated installs
+   
+   Backport of the 26.3 fix (e1ab8db05a): with a minimal mod set the production
+   launch died at layer resolution - iris's rewritten mixin handlers reference
+   MixinExtras' Operation, whose frame type got stubbed into the realigned jar
+   when nothing reachable provided it, and the composite module then exported
+   com.llamalad7.mixinextras.injector.wrapoperation alongside the platform's
+   mixinextras.neoforge module. The FML-layer class-name scan only covered
+   <gameDir>/libraries, which an isolated per-version install (gameDir =
+   .minecraft/versions/<version>) does not have; the scan now walks the parent
+   and grandparent libraries as well plus a flat game directory, and the stub
+   pass skips platform-provided packages entirely.
+ - `26.2.0.134.29-beta` Update fabric-loader
+ - `26.2.0.134.28-beta` Merge upstream l10n 26.2 translations
+ - `26.2.0.134.0-beta` release: 26.2.0.134
+   
+   Version bump for the data/class-tweak round: fabric:load_conditions on
+   NeoForge's recipe path, the loot modifier index and Fabric loot modifier skip,
+   the brewing event guard, the dev-only duplicate game-test tolerance,
+   transitive-inject-interface propagation, and the new unit tests.
+ - `26.2.0.133.5-beta` docs: record the data and class-tweak round, and pin the realign walk
+   
+   README gains the round notes for the unreleased fixes: load conditions on
+   NeoForge's recipe path, the loot modifier index, the brewing event guard, the
+   dev-only duplicate tolerance and transitive-inject-interface.
+   
+   realignAnnotations becomes package-private so the annotation walk gets three
+   tests: a target directly on @At, a target inside a @Slice list, and the scoped
+   map winning over the built-in table. fabricbridge now runs 11 tests, all green.
+ - `26.2.0.133.4-beta` NeoFobric: skip the loot modifier index, and pin the hierarchy walk
+   
+   The loot modifier manager parses every file under data/*/loot_modifiers as a
+   modifier, so the index file (global_loot_modifiers.json, {replace, entries})
+   failed once per pack that ships one. It is not a modifier and nothing here
+   reads it: skip it in the scan.
+   
+   Move the transitive-interface hierarchy walk into a small FML-free helper
+   (ClassTweakerHierarchy) so the two shapes that broke it once are unit tested: a
+   rule interface carrying a generic signature (FabricTagAppender<TT;>), and the
+   walk never asking the provider for the class currently being transformed - that
+   re-entered its transformation and crashed the data-generation bootstrap with
+   "Could not load super class TagAppender".
+   
+   Verified on the 502-mod set: unique parse failures 149 -> 147, no
+   global_loot_modifiers errors, the client joins the world; 158 transitive
+   injections, all 8 unit tests green.
+ - `26.2.0.133.3-beta` NeoFobric: propagate transitive-inject-interface down the hierarchy
+   
+   Fabric's class-tweaker library applies an injected interface to the class named
+   in the rule and leaves the propagation down the hierarchy to Knot. The bridge
+   hands each class to the same library on its own, so Create's
+   transitive-inject-interface Container -> ContainerExtension only reached
+   Container itself, and every other container silently lost the interface
+   (instanceof and casts degraded). The rules are now read straight from the jars
+   - the class-tweaker reader keeps the transitive flag while
+   ClassTweaker#getAllInjectedInterfaces drops it - and each class that inherits
+   from a target gets the interface.
+   
+   Two pitfalls found while getting it to run: the interface name in a rule may
+   carry a generic signature (FabricTagAppender<TT;>), which is not a class name;
+   and the hierarchy of the class being transformed must come from its own node,
+   because asking the bytecode provider for the class currently being defined
+   re-enters its transformation (that one crashed the data-generation bootstrap
+   with "Could not load super class TagAppender").
+   
+   Verified on the 502-mod set: 157 interfaces injected across the hierarchy, the
+   client starts the integrated server and joins the world.
+ - `26.2.0.133.2-beta` NeoFobric: tolerate the client's duplicate game-test registrations
+   
+   In dev, IS_RUNNING_IN_IDE turns GameTestHooks on, so RegistryDataLoader posts
+   RegisterGameTestsEvent on the client as well. The client's test_environment and
+   test_instance registries have already arrived from the server, so a mod that
+   registers its entries again (Occultism's map_item_resource_handler) hits
+   "Adding duplicate key" and the connection dies with a network protocol error.
+   
+   On a client the server owns those entries, so the duplicate is expected: log it
+   and keep going. A dedicated server still fails on a real duplicate, and any
+   other event error still propagates. Verified in the dev client: the warning is
+   printed, the player joins (entity id 412), no disconnect.
+ - `26.2.0.133.1-beta` NeoFobric: evaluate fabric:load_conditions on NeoForge's data path
+   
+   NeoForge's recipe loading goes through scanDirectoryWithModifier, a copy of the
+   vanilla scan that fabric-resource-conditions-api-v1 does not wrap, so a Fabric
+   recipe whose conditions are false was parsed anyway and failed on its missing
+   serializer (209 parse errors on the 502-mod set). The platform now asks the
+   bridge to evaluate the file's conditions with Fabric's own condition codec and
+   the loader's registry lookup; a condition that cannot be evaluated keeps the
+   file, which is what Fabric's implementation does too.
+   
+   Fabric jars' data/*/loot_modifiers files are Forge-shaped leftovers (Fabric's
+   loot API is code-based), so NeoForge's loot modifier loader now skips
+   namespaces the bridge loaded as Fabric mods instead of failing each file on the
+   missing serializer.
+   
+   PotionBrewing.bootstrap only posts RegisterBrewingRecipesEvent when it was given
+   a real registry access. Create calls the deprecated EMPTY overload from
+   RecipeManager#prepare; listeners that build an ItemStack there hit "Components
+   not bound yet", and one unguarded listener took the whole data reload - and the
+   world - down. The real bootstrap (MinecraftServer, ClientPacketListener) fires
+   the event with the bound access as before.
+   
+   Verified on the 502-mod set: unique parse failures 209 -> 149 (farmersdelight,
+   ubesdelight, expandeddelight, botanypots and others now skipped as intended),
+   the world's data load completes, no datapack failure.
+ - `26.2.0.133.0-beta` release: 26.2.0.133
+   
+   Version bump for the 502-mod round: the FML-lane mixin-config skip, the
+   relaxed-copy fix that keeps [[accessTransformers]] declarations, the owo
+   MinecraftMixin drop, the shell mod id sanitisation, and the README list.
+ - `26.2.0.132.3-beta` NeoFobric: the 502-mod set reaches the world
+   
+   - FabricBootstrapProcessor: skip a mixin config on the Fabric lane when the FML
+     side declares the same path. FML's facade decorates every scanned name without
+     a guard, and a second decoration (lambdynamiclights' bundled spruceui) killed
+     the launch.
+   - BridgeFabricModLocator: when writing a relaxed copy, strip only the "file ="
+     lines of the [[jars]] blocks - [[accessTransformers]] uses the same key, and
+     FancyMenu lost its access transformers. Nested jars and their jarjar metadata
+     are still dropped, and the FML side's declared mixin configs are collected up
+     front so the Fabric lane can leave them alone.
+   - MixinJarPatcher: drop owo's MinecraftMixin. Its clientFreezeHooks group anchors
+     on loader Hooks.startClient calls that never run here, so its min=1 can never
+     be met and the stale group turns every later Minecraft mixin fatal.
+   - README: the verified list is 502 mods, with the round notes for 26.2.0.132 and
+     this one.
+ - `26.2.0.132.2-beta` diagnostics: entrypoint-skip and mixin-drop switches for bisecting mod stalls
+   
+   Two temporary switches behind -P flags, added while bisecting the noxesium
+   chunk-load stall; they stay as general diagnostic tooling:
+   
+   - -Pneofobric.debugSkipEntrypoints=<id,id> skips those mods' Fabric
+     entrypoints entirely (FabricBridge.invokeIsolated)
+   - -Pneofobric.debugDropNoxesiumMixins=<leaf,leaf> strips matching mixin
+     entries from the noxesium and adventure-platform mixin configs at patch
+     time (leaf-name match, before the dist sections are folded)
+   
+   Findings from the eight-round bisection these enabled are in the handoff
+   doc and project memory: the stall comes from the nested
+   adventure-platform-fabric 7.0.0-SNAPSHOT (one of its 38 mixins; the
+   registered_args -> sendCommands resend of the command tree is the
+   pipeline that never completes), not from noxesium's own mixins.
+ - `26.2.0.132.1-beta` docs: the 132 round - the verified set is 463 mods (README lists + round 8/9 notes)
+ - `26.2.0.132.0-beta` version: bump to 26.2.0.132 after the platform-mod exposure and registry-sync cache fixes (2ba7b9415)
+ - `26.2.0.131.7-beta` NeoFobric: expose platform-mod data to fabric-loader properly; drop registry-sync's eager block cache rebuild
+   
+   Three defects surfaced by the 300-mod staging set, all fixed and verified
+   on the 462-mod working set (461 + camerapture, world joined and rendered):
+   
+   - camerapture bundles tapestry as a nested multi-loader jar that FML owns.
+     Tapestry picks its Fabric platform adapter (FabricLoader is loaded here),
+     then scans fabric mod metadata for custom.tapestry.implementations - the
+     synthetic exposure jar carried none, so Tapestry's class init failed and
+     rolled back Naturalist/Waystones/Occultism registrations. The exposure now
+     splices the jar's real top-level custom block into the synthetic metadata
+     (also for FML-loaded nested jars), and prefers the [modproperties] tables
+     re-encoded from the toml: those name the NeoForge implementations, which
+     is the flavour the consuming FML-side code casts to (the Fabric class hit
+     ClassCastException in RegisterPayloadHandlersEvent).
+   
+   - the synthetic jar is no longer metadata-only: the original jar's non-class
+     entries are copied along, because multi-loader libs read their own default
+     files through the loader's mod container (Yumi ModContainer.findPath, used
+     by LambDynamicLights for its .toml, answered 'broken distribution'
+     against a one-file jar). Classes and META-INF stay out - the FML module
+     owns the code, and the signatures would not match anyway.
+   
+   - fabric-registry-sync's BlocksMixin rebuilt BlockState caches on every
+     block-registry write. Under the bridge those writes include every NeoForge
+     RegisterEvent entry, so a mod whose getShape reads a sibling DeferredHolder
+     (Occultism's sacrificial bowl -> eldritch chalice) exploded
+     mid-registration. NeoForge builds those caches itself at the right moment
+     (NeoForgeRegistryCallbacks.onBake), so the mixin entry is dropped
+     (-Dneofobric.keepRegistrySyncBlocksMixin brings it back).
+ - `26.2.0.131.6-beta` bridge: let Fabric mixins reach JOML
+   
+   owo's braid UI mixin (Matrix3x2fStackAccessor) targets
+   org.joml.Matrix3x2fStack, which lives on the system classpath outside the
+   transformation pipeline, so the accessor interface never got applied and every
+   owo braid screen/HUD crashed with a ClassCastException in pushMatrix. JOML now
+   joins datafixerupper in the composite game library (EXTRA_LIBRARY_MARKERS), the
+   same integration the bridge already uses for mixin-able libraries.
+ - `26.2.0.131.5-beta` bridge: apply owo's CompoundTag mixin from the class tweaker
+   
+   CompoundTag is defined around 37 s by the platform's network codecs, before the
+   Fabric mixin configs are selected around 42 s. Mixin never revisits a loaded
+   class, so owo's CompoundTagMixin was silently skipped and Endec's player-join
+   component write died with NoSuchMethodError.
+   
+   The class tweaker now copies the mixin's four MapCarrier methods into
+   CompoundTag while it is transformed, remapping the mixin's shadow calls onto
+   the target's own NBT methods. The entry is removed from owo.mixins.json so
+   Mixin cannot add the methods twice. This lets show-me-your-skin load and the
+   player stay in the world. -Dneofobric.keepOwoCompoundTagMixin=true restores the
+   old config.
+ - `26.2.0.131.4-beta` bridge: keep Fabric mods loading under NeoForge 26.2
+   
+   - Preserve valid META-INF/services providers instead of dropping the whole
+     composite module when one entry is stale (Iris/c2me/ReplayMod startup).
+   - Treat single-segment directories as JPMS packages: the service rewrite had
+     made twilightforest/Foo.class look like the default package, so Twilight
+     Forest's main class disappeared from the composite.
+   - Look for declared mixin configs in nested jars too: Adventure Platform lists
+     the shared module's configs while the files live in the nested jar, which
+     left Identifier without Adventure's Key interface.
+   - Keep a nested multi-loader jar on the Fabric side when its parent is a
+     Fabric mod (SkinShuffle's SpruceUI), so the parent can see its classes.
+   - Neutralise c2me's worker thread-priority prologue: it loaded classes on the
+     new FlowSched workers while Mixin was selecting configs, killing them with
+     a ConcurrentModificationException.
+   - Drop Create Fly's WorldOpenFlows worldgen mixin; NeoForge's LevelStem
+     registry is empty at that point and every world load NPE'd.
+   - Serialise mod construction when Fabric mods are present. Fabric constructs
+     mods on one thread; NeoForge's parallel construction turned amecs'
+     unsynchronised KeyMapping map writes into a ConcurrentModificationException
+     that aborted whatever mod happened to construct a key binding.
+ - `26.2.0.131.3-beta` bridge: let Fabric mods add synced entity data instead of failing bootstrap
+   
+   - BridgeFabricModLocator sets neofobric.allowForeignEntityData when Fabric mods are discovered
+   
+   - CommonHooks.verifyEntityDataAccessorRegistration logs a warning and returns instead of throwing when that flag is set; Fabric mods add synced data to vanilla entities through mixins, which is normal on Fabric and safe when both peers carry the same mod set
+   
+   - verified with Alex's Mobs Continued restored: Allowing synced data = 1, Identified an attempt = 0, 289-mod client reaches the menu
+ - `26.2.0.131.2-beta` bridge: keep clients Fabric API's registry sync rejects, and warn them in chat
+   
+   - MixinJarPatcher rewrites RegistrySyncManager.configureClient's disconnect into a keep-connection hook; the Fabric path is not needed for a NeoForge client, which syncs through NeoForge
+   
+   - FabricRegistrySyncHooks stores the namespace list from Fabric API's disconnect reason; the bridge narrows it to loaded Fabric mod namespaces, and the player gets a system chat warning after joining: possible missing Fabric mods, with the 'ignore if already installed' note
+   
+   - verified on the full 101-jar set: rewrite and hook install, world loads, 0 crashes, CTM unaffected; the warning path needs a dedicated server + NeoForge client to exercise (singleplayer short-circuits configureClient)
+ - `26.2.0.131.1-beta` bridge: port the downstream's loader log, FML-layer frame-stub and Fabric channel decode fixes
+   
+   - BridgedLogHandler: route fabric-loader's buffered log through log4j, so the Loading N mod(s) block reaches console/latest.log
+   
+   - MixinJarPatcher: exclude FML/NeoForge layer classes (MixinExtras and friends) from frame-type stubs; closes the composite/mixinextras split-package path
+   
+   - Fabric channel decode: FabricChannelDecodeHooks on the platform side plus FabricBridgeHooks.letFabricDecode; CustomPacketPayload throws for Fabric channels so Fabric's prepended decode mixin handles them
+   
+   - verified with the full 101-jar set, Neo Sodium + Iris shaders on: world loads, loader line visible, 0 decode/JPMS/crash errors, CTM helper runs
+ - `26.2.0.131.0-beta` release: 26.2.0.131
+ - `26.2.0.130.2-beta` docs: the 131 round - CTM on both Sodium builds
+ - `26.2.0.130.1-beta` NeoFobric: compbridlnk compatibility archive, FlowerPot fix, CTM on both Sodium builds
+   
+   - compbridlnk: one class per named mod (Create, ForgeConfigAPIPort, Polymer, ViaFabricPlus, Modernfix, Architectury, Sodium)
+   
+   - FlowerPotBlock: read the potted state through getPotted() everywhere and retarget ViaFabricPlus's field anchor
+   
+   - CTM: Continuity's model answers the level-aware five-argument collectParts through a helper written into Continuity's own jar, and Fabric's WrapperBlockStateModel passes that call through so Iris keeps the world context (helper source in tools/ctm-helper, compiled class ships as a bridge resource)
+   
+   - verified on NeoForge Sodium and Fabric Sodium, minimal and full 101-mod sets, Iris shaders on/off: glass and bookshelf connect
+ - `26.2.0.130.0-beta` release: 26.2.0.130
+ - `26.2.0.129.15-beta` docs: the tested set is 100 with ViaFabricPlus; the 130 round
+   
+   ViaFabricPlus 5.0.2 runs end to end on this platform now - the mod list
+   carries it (100 jars), and the verification paragraphs record the 130 round:
+   the bundled-MixinExtras layer conflict, the freeze-window hit from its
+   version-switch reloads, the translatable-argument validation crash on its
+   server-list tooltip, the 1.12.2 lambda-overwrite visibility, polymer's page
+   field behind VFP's GUI, and the splitter/resource stack sizing.
+ - `26.2.0.129.14-beta` bridge: make the target-version argument stringify null-safe
+   
+   The polled "checking..." server entries return a null translatingVersion,
+   and the plain toString call the previous commit inserted died on exactly
+   those with an NPE. String.valueOf is the null-safe spelling.
+ - `26.2.0.129.13-beta` bridge: stringify ViaFabricPlus's target-version translation argument
+   
+   ViaFabricPlus's server-list tooltip feeds Component.translatable the
+   ProtocolVersion object itself. This platform's development environment
+   validates translatable arguments (Component, Number, Boolean or String -
+   production skips the check), so the moment a target version was set,
+   rendering any server-list entry killed the render thread with
+   "TranslatableContents' arguments must be either ...". The viaFabricPlus
+   $translatingVersion call in the tooltip handler is rewritten to its
+   toString() - exactly what the translation line prints.
+   
+   Verified end to end on the dev client with ViaFabricPlus present: a target
+   version selected, back to the server list, the entry extracted every frame -
+   no crash; the crash report that motivated this (crash-2026-10-18_01.16.13)
+   cannot reproduce.
+ - `26.2.0.129.12-beta` bridge: raise private lambda overwrites to public
+   
+   ViaFabricPlus's 1.12.2 useItemOn packet-lambda overwrite died in Mixin's
+   visibility conformance with "cannot reduce visibility of PUBLIC target
+   method", even though the widen scan had deliberately left the lambda private
+   for exactly that overwrite (the exclusion logged, the public target came from
+   the merged context) - and the whole mixin was refused, taking the 1.12.2/1.8
+   block-place packet fix with it. A lambda$ member is a compilation detail with
+   no external callers, so a private overwrite of one is raised to public: the
+   merged method costs nothing at the wider visibility and the conformance can
+   no longer refuse it. Verified on the full set with ViaFabricPlus present:
+   zero viafabricplus apply failures, world entry and the acceptance battery
+   green.
+ - `26.2.0.129.11-beta` bridge: give the creative screen a static int page cursor for polymer's teardown
+   
+   Polymer's InternalClientRegistry.clearTabs resets the open screen's page by
+   reflection: first declared field whose name contains currentPage, written as
+   setInt(null, 0) - a static int on pure Fabric. This platform's screen carries
+   the page as an instance CreativeTabsScreenPage instead, so the write threw and
+   the reload that follows a settings change (ViaFabricPlus's GUI among them)
+   stalled on the render thread right after the two logged errors. A static int
+   companion field named to match, inserted ahead of the platform's own field
+   (polymer's loop takes the first match and stops), satisfies the reflection
+   exactly; nobody reads it.
+   
+   Verified by driving a resource reload (F3+T) on the full set with
+   ViaFabricPlus present: the reload completes, the polymer page error is gone,
+   and the render thread stays alive.
+ - `26.2.0.129.10-beta` bridge: repoint ViaFabricPlus's startWaitingForNewLevel wrap at the overload that runs
+   
+   NeoForge split startWaitingForNewLevel into a delegating three-argument
+   overload with no call sites left and a five-argument overload that
+   handleRespawn actually invokes, carrying the two dimension keys ViaFabricPlus's
+   @Local sugar used to fish out of the frame. Its MixinExtras v2
+   @WrapWithCondition still named the three-argument shape, so the injection died
+   in parameter validation during the apply's post-phase: the target class was
+   left half-transformed with frames describing the pre-injection layout, and the
+   first link of ClientPacketListener verified a different method every launch
+   ("Expecting a stackmap frame"). The pass repoints the @At target at the
+   five-argument overload and widens the handler by the explicit dimension keys;
+   the sugar's slot and type are the first new argument's, so the handler body
+   reads it unchanged. ViaFabricPlus uses MixinExtras' own WrapWithCondition
+   annotation, not sponge's - both spellings match.
+   
+   Verified on the full mod set with ViaFabricPlus present: the class links, the
+   world opens, and the acceptance battery is green (mob AI, survival mining,
+   item pickup, creative-flight fall); the only remaining viafabricplus apply
+   failure is the loud, non-fatal v1_12_2 lambda-overwrite visibility warning.
+ - `26.2.0.129.9-beta` bridge: close the registry window inside the second bootstrap, size the resource-lookup rewrite's stack honestly
+   
+   The registry window held open for the Fabric entrypoints used to close right
+   behind them, inside the Minecraft-constructor hand-off. ViaFabricPlus hangs a
+   particle-type registration behind bootStrap's createContents() call - inside
+   the second bootstrap that Fabric API's registry sync runs from its own mixin
+   - and hit "Registry is already frozen" there. The hand-off now only arms the
+   freeze; a hook injected in front of BuiltInRegistries.bootStrap's own freeze
+   runs the shell-mod RegisterEvent pass and the freeze once the second
+   bootstrap's late registrations are in. The freeze line moves accordingly
+   ("frozen after the second bootstrap").
+   
+   The Fabric-resource-lookup rewrite swapped a virtual call for a static one
+   that takes the receiver as an argument and pushes the jar path on top, but
+   left maxStack at the virtual call's size - ViaFabricPlus's
+   Config.getDefaultConfigInputStream verified at stack=2 needing 4 and died
+   with "Operand stack overflow". The rewrite now raises maxStack per rewrite.
+   
+   The mixin handler realigner and the parameter-extension pass write their
+   classes with COMPUTE_FRAMES and an Object fallback for the offline
+   common-superclass lookup: their rewrites permute or insert parameters, which
+   the frames the handler class already carries do not describe. An
+   escape hatch (-Dneofobric.noHandlerExtension=true) disables the parameter
+   extension for attribution.
+ - `26.2.0.129.8-beta` bridge: shadow the MixinExtras copy a Fabric jar bundles - the platform always provides it
+   
+   An installed client refused to start with
+     Modules mixinextras.neoforge and neofobric.fabric.mods export package
+     com.llamalad7.mixinextras.sugar.ref to module minecraft
+   because a Fabric jar bundling its own MixinExtras (ViaFabricPlus and IAS do)
+   filed the package into the composite module next to the platform's own
+   mixinextras.neoforge module. MixinExtras is neither on the launch classpath
+   nor a mods-folder jar, so neither existing probe in platformProvidedPackages
+   could see it; the library is now taken as platform-provided outright, like
+   the neo/fml namespaces, and the bundled copy is shadowed.
+   
+   Verified by invoking the discovery and descriptor machinery directly on a
+   repro jar that carries the library: the platform package set picks up the 50
+   com.llamalad7 packages, and the composite module descriptor declares none of
+   them (without the filter it declares all 50 - the production crash).
+ - `26.2.0.129.7-beta` platform: log the second server instance reusing the loaded mods; tools: identify the dev game by its own marker, find the NeoForge jar by name, validate versions
+   
+   - ServerModLoader's early reuse path says so in the log; a silent skip was indistinguishable
+     from having run mid-load
+   - nf2.ps1 / watch-client.ps1 identify (and kill) the dev game by the fml.modFolders marker
+     instead of 'any java over 300 MB that is not the Gradle daemon', which also killed a
+     running production client or any other large JVM on the machine
+   - scan-private-access.ps1 finds neoforge-*-universal.jar by name; the pinned 26.2.0.90 jar
+     silently dropped the platform side out of the scan (a false 'clean')
+   - build-installer.sh rejects a version argument that is not a plain dotted version before
+     sed-writing the tracked gradle.properties
+ - `26.2.0.129.6-beta` bridge: land the audit's fixes (nested-jar write guard, position-checked destroy carrier, call-before-flag initialisation, guard and log escalations)
+   
+   - nested jar extraction validates the mod id and the entry name (both separators, no '..',
+     no ':') before they become file names; a hostile fabric.mod.json could otherwise write
+     outside the cache directory
+   - the destroy carrier remembers its BlockPos (packed via asLong): a mod mixin that removes
+     another block from the head of Level#removeBlock no longer consumes the carried removal
+     for the wrong position (which silently lost the original block's drops)
+   - the block-entity initialise hook calls initialize() before marking the entity initialised,
+     so a throw leaves it retryable and logs a warning instead of a permanent silent dead end
+   - forced mixin preparation counts consecutive failures and escalates to ERROR at 64; the
+     client-entrypoint guard arms in both dist branches (a second game instance can no longer
+     replay every mod's onInitialize); a missing Minecraft-constructor anchor logs ERROR with
+     the consequence instead of one warning
+ - `26.2.0.129.5-beta` Merge remote-tracking branch 'upstream/26.2.x' into 26.2-NeoFobric
+ - `26.2.0.129.1-beta` fabric-loader: sync the submodule to the fork's master
+   
+   Nine commits: the upstream master merge, the loader version bump to
+   0.20.0.1, the tiny-remapper bump and the FabricMainWindow tweak.
+ - `26.2.0.129.0-beta` release: 26.2.0.129
+ - `26.2.0.128.6-beta` docs: refresh the README - the tested set is the full 98 now (Ixeris on), the voxy Up-dev build note, and the 129 round
+   
+   The mod list and both count headings move from 90 to the current 98 jars;
+   the voxy paragraph now points at the project's own voxy build (0.2.21-beta,
+   branch Up-dev), which fixes the latest Sodium/Iris compatibility and the
+   frame-buffer crash when Ixeris is enabled; the verification paragraphs gain
+   the 2026-10-15/16 acceptance round (98-mod world entry, mining, item
+   pickup, creative-flight fall; 6000+ tick testmods) and the three platform
+   fixes that follow it.
+ - `26.2.0.128.5-beta` bridge: keep payloads with a NeoForge registration out of the Fabric channel heuristic
+   
+   The bridge exposes every NeoForge mod to fabric-loader through generated
+   neofobric-platform-<id>.jar shells, and the Fabric channel check counted the
+   namespaces of everything FabricLoader lists. A NeoForge mod's own payloads
+   were therefore classified as Fabric payloads and skipped NeoForge's payload
+   handling, which is what killed modernfix's optional load-finished sentinel:
+   its client handler never ran, the client never answered, the integrated
+   server's load suspension was never lifted and every entity tick stayed
+   frozen for the session (no item pickup, no mob AI, creative flight that
+   never fell). isModdedPayload now treats any registered payload as NeoForge's
+   before asking the Fabric heuristics, and the namespace set skips the
+   exposure shells. Verified on the full 97-jar set with the suspension
+   feature at its default: sentinel warning gone, mobs chase, items are
+   picked up, flight falls after the gamemode switch.
+ - `26.2.0.128.4-beta` platform: measure split packets through the encoder's own encode path
+   
+   Fabric's PacketEncoderMixin wraps PacketEncoder#encode to expose the packet
+   context while a packet serializes (polymer reads it). The splitter measured
+   candidates with a raw codec call, which serialized without that context and
+   kicked bridged mods off the connection (EncoderException on level_event).
+   Measuring now goes through encodeForSplitting, a thin public pass into
+   encode, so the wrap runs as it does for real sends. Terminal packets pass
+   through unmeasured: their encode swaps the protocol phase on the encoder
+   they pass through, and they are far too small to ever need splitting.
+ - `26.2.0.120` New translations messages.json (Tatar)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.119` New translations messages.json (Esperanto)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.118` New translations messages.json (English, United Kingdom)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.117` New translations messages.json (Malay)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.116` New translations messages.json (Estonian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.115` New translations messages.json (Portuguese, Brazilian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.114` New translations messages.json (Vietnamese)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.113` New translations messages.json (Chinese Traditional)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.112` New translations messages.json (Chinese Simplified)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.111` New translations messages.json (Ukrainian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.110` New translations messages.json (Turkish)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.109` New translations messages.json (Slovak)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.108` New translations messages.json (Russian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.107` New translations messages.json (Portuguese)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.106` New translations messages.json (Polish)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.105` New translations messages.json (Dutch)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.104` New translations messages.json (Korean)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.103` New translations messages.json (Japanese)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.102` New translations messages.json (Italian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.101` New translations messages.json (Hungarian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.100` New translations messages.json (Hebrew)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.99` New translations messages.json (Danish)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.98` New translations messages.json (Czech)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.97` New translations messages.json (Spanish)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.96` New translations messages.json (French)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.95` New translations messages.json (Romanian)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.94` New translations messages.json (German)
+   
+   [ci skip]
+   [ci skip]
+ - `26.2.0.93` Enforce ad-hoc channel identifier limits.
+ - `26.2.0.92` Enforce network setup payload directions and decoding limits
+ - `26.2.0.91` Verify size of split packet on reception
+ - `26.2.0.128.3-beta` platform: skip BuildCreativeModeTabContentsEvent for tabs outside the creative-tab registry
+ - `26.2.0.128.2-beta` bridge: hide service files whose providers sit in a platform-provided package
+   
+   AsyncParticles nests its own copy of mixinsquared; its NeoForge flavor puts
+   com.bawnorton.mixinsquared on the platform side of the layer, so the Fabric
+   composite shadows that package (split packages are not allowed). c2me's
+   Fabric copy of mixinsquared kept its META-INF/services file, which now
+   pointed at a class the composite no longer contains, and FML rejects the
+   module outright at startup (InvalidModuleDescriptorException: service not
+   in this Jar file -> exit 1).
+   
+   The composite's per-jar shadow filter now also hides META-INF/services files
+   whose listed providers live in a platform-provided package, so the service
+   files stay consistent with the classes the module keeps.
+   
+   Verified: dev boots into the world with the 98-mod set that carried the
+   crash.
+ - `26.2.0.128.1-beta` docs: refresh the README - the tested mod set is the full 90 now, plus the 128-era verification notes
+   
+   The mod list section still named the 53-mod pack; the set that has actually
+   been run is the current 90 (both language halves, refreshed from the run
+   directory). The test-evidence paragraph gains the 2026-10-14 round: the full
+   set enters the world and plays, the world-load and disconnect batches are
+   fixed, and architectury-fabric now boots and opens a world too - all shipped
+   in 26.2.0.128.
+ - `26.2.0.128.0-beta` platform: keep three patched methods' local variable tables vanilla-shaped so Fabric mixins that capture locals still inject
+   
+   Architectury's Fabric build grabs locals with LocalCapture.CAPTURE_FAILHARD at
+   call sites inside two patched methods; the patched shapes carried an extra live
+   local (javac scopes a local to the end of its declaring block, so a
+   method-body-level local counts at every later injection point) and one extra
+   ItemStack.isEmpty call, so the captures failed with "LVT ... has incompatible
+   changes". arch-fabric died at Minecraft.startUseItem on boot and at
+   ServerPlayerGameMode.destroyBlock on world open.
+   
+   - Minecraft.startUseItem: the use-input event is a field now instead of a
+     local, and the empty-click guard no longer calls ItemStack.isEmpty itself -
+     CommonHooks.onEmptyClick(Player, InteractionHand, ItemStack) does the
+     emptiness check, so the two isEmpty() call sites and their ordinals match
+     vanilla exactly.
+   - ServerPlayerGameMode.destroyBlock: blockEntity is looked up before state and
+     the break event is not kept in a local, so the BlockState.getBlock() anchor
+     sees exactly (blockEntity, blockState) as vanilla does.
+   - RegistryLoadTask.java.patch: the second hunk's line counts were wrong (9/11
+     vs the actual 10/74) and the new Minecraft field hunk overlapped the
+     previous hunk's line range - both made a full applyPatches run reject the
+     corpus. The field hunk now sits with the class fields.
+   
+   Verified: arch-fabric 21.1.12 boots, opens the world and plays; arch-neo
+   21.1.12 (the actual setup) auto-joins the world on the same build.
+ - `26.2.0.127.2-beta` release: 26.2.0.128 - true
+   
+   bridge: retarget Fabric references to the moved entity type constants
+   26.2 moved the constants out of net.minecraft.world.entity.EntityType into
+   net.minecraft.world.entity.EntityTypes, and a Fabric mod built against the earlier
+   layout keeps referencing the old owner. polymer's ClientboundAddEntityPacketMixin
+   does exactly that: its replaceValue injection asks for EntityType.FALLING_BLOCK
+   while the server writes an add-entity packet, dies with NoSuchFieldError, and takes
+   the whole connection down with it seconds after joining (both joins here survived
+   the handshake and the registry load, then died at +6s/+12s with the same failure).
+   The patcher now moves every field reference whose new owner declares the same name
+   and descriptor over to EntityTypes - 8 polymer classes were retargeted, the packet
+   mixins among them. Verified: full mod set, MoreSpearEnchantments data pack active,
+   joined and still playing minutes later.
+   
+   bridge: a channel in a loaded Fabric mod's namespace is a Fabric channel
+   
+   NeoForge refuses to send a custom payload whose channel was not negotiated in its
+   registry, and the bridge's allowance only consulted Fabric's PayloadTypeRegistry -
+   which polymer never registers in: it moves its handshake as a raw custom payload,
+   exempting its own sends but not the peer's reply, so the client's reply was rejected
+   with "Payload polymer:handshake may not be sent to the server!" and the join died
+   right after the world had loaded. Channels in the namespace of a loaded Fabric mod
+   (its id, or the first dash-segment of it - polymer-core sends on "polymer") are now
+   accepted as Fabric channels too. Verified: world load -> polymer handshake -> logged
+   in with entity id 84 -> play, with the full mod set and the MoreSpearEnchantments
+   data pack active.
+   
+   dev: auto-enter world nb by default in runClient
+   
+   -Pneofobric.quickPlayWorld=<name> overrides, -Pneofobric.quickPlayServer=<host:port>
+   keeps the multiplayer form, -Pneofobric.noQuickPlay stops at the main menu.
+   
+   platform: fall back to the field scan when the registry-of-registries lookup misses
+   
+   The built-in lookup used by the entry carry goes through BuiltInRegistries.REGISTRY,
+   which has no entry for the codec-type registries - exactly the ones the carry exists
+   for. Scan the class's static fields for the registry with the matching key instead,
+   the same object a mod's Registry.register writes into.
+   
+   bridge+platform: shell FML mods and a late register pass for Architectury Fabric builds
+   
+   A Fabric mod's Architectury DeferredRegister died at RegistrarManagerImpl: the mod's
+   event bus is resolved through FML's mod list and a Fabric mod is not in it, so the
+   constructor threw NoSuchElementException and the whole entrypoint was skipped - no
+   entry ever reached a registry (MoreSpearEnchantments' seven enchantment effect types;
+   the moment a world's data packs decoded those enchantments the world refused to
+   open). And even with a bus, Architectury queues its entries for RegisterEvent, which
+   had already been posted on every mod's bus before the Fabric entrypoints ran.
+   
+   The bridge now writes a shell FML mod (id + version, no code) for every
+   Architectury-built Fabric mod, and the platform re-posts the RegisterEvent pass for
+   those shell buses right behind the Fabric entrypoints, inside the still-open
+   registry window. Verified in dev: the type registry holds all 25 entries (18 vanilla
+   + the 7 modded) at world load, and the world now loads and connects.
+   
+   platform: carry a built-in registry's entries into its datapack-loaded instance
+   
+   A registry that is both a built-in and part of the world's datapack set (the
+   codec-type registries, enchantment effect types the everyday case) is re-created
+   here for the load, and a mod's plain Registry.register into the built-in instance
+   does not reach the fresh one. That left enchantment JSONs unable to resolve the
+   mod-registered type keys - "unknown registry key" plus unbound holders at freeze -
+   and the world would not open (the exact failure mods like MoreSpearEnchantments
+   through Architectury and Twilight Forest hit). Copy the built-in's entries over at
+   task construction, so the loaded instance is a superset of the code-side view no
+   matter when the registration ran. Verified with the full mod set: boot and world
+   entry with zero registry errors.
+ - `26.2.0.127.1-beta` release: 26.2.0.128 - bad
+   
+   bridge: keep modernfix's attribute supplier mixin switched off - the field it shadows stays vanilla-shaped for Fabric's accessor
+   
+   AttributeSupplier$Builder.builder is ImmutableMap.Builder here (the vanilla shape the
+   Fabric attribute accessor binds to), while modernfix's @Shadow declares it as
+   java.util.Map. A shadow whose descriptor does not match never binds, and its
+   application is a fatal MixinApplyError during bootstrap. The two shapes cannot share
+   one field and the mixin is a pure memory optimisation, so the bridge writes the
+   switch-off into modernfix's own options file before its mixin plugin first reads it
+   (class-processor link, earliest bridge hook; the file is re-ensured every boot
+   because modernfix rewrites it).
+   
+   platform: keep one live Container local in the hopper paths - a second one breaks @Local Container injections
+   
+   The Oct-11 shape restoration (1b4fa39c6) kept the vanilla getAttachedContainer call
+   on the live path but reused its answer through a second variable, so ejectItems and
+   suckInItems each carried two live Container locals at the isFullContainer/getSlots
+   anchors. mixinextras' @Local Container needs exactly one and throws
+   InvalidImplicitDiscriminatorException otherwise - Lithium's HopperBlockEntityMixin
+   died at Bootstrap with it, and the bridge could only strip fabric-transfer's own
+   two hooks around the same anchors.
+   
+   Both lookup paths now reuse the declared variable, so the anchor sees one
+   Container; the call shapes stay untouched.
+ - `26.2.0.127.0-beta` release: 26.2.0.127
+ - `26.2.0.126.4-beta` bridge: bring both c2me builds up - module-layer packages, parent configs, value-modifier anchors
+   
+   Three fixes from taking c2me's OpenCL wrapper and then its Fabric build
+   through their paces:
+   
+   - The Fabric composite module no longer claims packages the FML side will
+     provide. c2me's OpenCL wrapper hands its nested lwjgl jars to FML (they
+     become automatic modules - lwjgl.zstd and friends), and voxy's Fabric
+     build bundles a copy of the same libraries for dedicated servers; two
+     modules exporting org.lwjgl.util.zstd made the JDK refuse the whole
+     layer, and boot failed before a single mod ran.
+   - A mixin config's "parent" config is fed to the mixin service as well.
+     c2me's 22 module configs are parented to c2me.mixins.json - a settings
+     carrier no mod declares, which pure Fabric simply reads from the jar by
+     name - and with nobody feeding it, every module lost its mixins to
+     "Error initialising parent mixin config".
+   - A value-modifier handler's last parameter is the value being modified,
+     not a host parameter. Read as one, the anchor retarget refused to move
+     c2me's No-Tick-View-Distance @ModifyArg from Level#setBlock onto
+     markAndNotifyBlock - where the platform lifted the call it anchors on -
+     and the mixin failed the client at startup with an empty scan.
+   
+   With these, the Fabric c2me pair reaches its world with every module up,
+   11/11 self-check events firing, and the OpenCL kernels compiling on the
+   GPU; the NeoForge pair was already green.
+ - `26.2.0.126.3-beta` Up Fabric Loader
+ - `26.2.0.126.2-beta` bridge: leave dual-loader packs to their NeoForge build, and keep the upstream parse shape
+   
+   "World creation is broken" with dual-loader worldgen mods installed, in three
+   layers. Fabric API's resource-conditions parser reads a fabric:overlays section
+   out of every pack it meets, and a NeoForge-build jar of a dual-loader mod carries
+   its Fabric twin's section, whose condition types (tectonic:config) only the
+   NeoForge side registered - so the whole pack read failed, readMetaAndCreate
+   returned null, and Tectonic handed that null into the pack repository: opening or
+   re-creating any world died with an NPE in discoverAvailable. The new
+   PackOverlayGuard answers "no section" for packs owned by FML mods (reflecting
+   through the pack's own class - the game layer holds several loader views) and
+   keeps the handler's closing copy mutable, because NeoForge's own neoforge:overlays
+   patch appends to that list with addAll.
+   
+   The registry parse call goes back to the upstream shape (the conditional wrapper's
+   Codec receiver). The fork's Decoder declaration existed to bind Fabric's anchor,
+   but it broke Neo mods compiled against upstream - lithostitched failed its
+   @WrapOperation outright. Fabric's anchor is pointed at the Codec receiver in the
+   patcher instead, which is the side that should move.
+ - `26.2.0.126.1-beta` bridge: show Fabric's own error window when the mod set cannot resolve
+   
+   A Fabric mod whose dependency is missing (or any ModResolver failure)
+   previously never showed a thing: the bridge boots the loader directly,
+   so Fabric's own error path (FabricLauncherBase.handleFormattedException)
+   never ran - the failure either unwound into FML's bootstrap as a crash
+   report, or was logged and swallowed by the early boot, and the missing
+   mod's name had to be dug out of a stack trace. bootIfNeeded() now
+   catches the FormattedException and repeats that handler on public API
+   only: the familiar Fabric Loader window on a client (localized, naming
+   the missing mod and the version to install, exit on close), a readable
+   console line plus exit(1) on a server. BridgedGameProvider's
+   canOpenErrorGui() mirrors the vanilla rule again (client: yes; server:
+   unless nogui) - it was a hard false, which made FabricGuiEntry refuse
+   the window outright even when this path was reached.
+ - `26.2.0.126.0-beta` release: 26.2.0.126
+ - `26.2.0.125.4-beta` docs: the readme in two halves, the Sodium/Iris pairing, and the maintainer notes
+   
+   The readme opens on the Chinese version with a language bar that jumps to
+   the self-contained English half; the Sodium/Iris section records that the
+   two may come from different loaders (both cross-loader directions verified,
+   as are the settings-page links), and the maintainer's postscript pins the
+   voxy version caveat.
+ - `26.2.0.125.3-beta` bridge: the content-layer round - channel readout, payload probe, registry window, Fabric updates
+   
+   The Fabric channel negotiation is reported (a channel whose receiver the
+   other side never negotiated is named), a generated payload round-trips
+   client -> server -> client (`fabric payload round trip ok`), the built-in
+   registries unfreeze before the NewRegistry events so Fabric mixins may write
+   them (the bclib/wover dedicated server boots), and the NeoForge mod list
+   shows updates for Fabric mods too (Mod Menu's own checkers plus a direct
+   Modrinth hash lookup).
+ - `26.2.0.125.2-beta` tools: make the static mixin checker trustworthy, and fix the two call sites it found
+   
+   The checker now sees CLASS-retention @Mixin annotations (the visible-only
+   lookup found none and reported a false clean), handles accessor setters,
+   @At field forms and nested references, skips wildcard selectors, and runs as
+   one command (tools/mixin-targets/run.sh) with the .neofobric copies deduped;
+   triage leaves 1900 mixins / 35+6 unresolved, all qualified. Its first real
+   finds, both fixed: the destroy-block lambda and SpriteSourceList keep their
+   vanilla-shaped methods so the Fabric wrap lands on the body.
+ - `26.2.0.125.1-beta` bridge: wake voxy-extra, and leave constructor selectors alone when the handler pins them
+   
+   The dormant-injection round: the name-only <init> selectors get diagnostics
+   (and the switches join the patch-cache key, so flipping one does not reuse a
+   stale cache), rewritten classes get frame-type stubs for types nothing
+   provides, voxy-extra's Fabric window moves to attachGameInstance together
+   with its client entrypoints, the static mixin reference checker lands under
+   tools/, and the selector rewrite is skipped when the handler's arguments
+   already pin the constructor - the vanilla-shaped shell is the game's path.
+ - `26.2.0.125.0-beta` bridge: point name-only <init> injector selectors at the constructor with the body
+   
+   NeoForge splits some constructors in two: the original signature stays as a
+   thin shell that delegates to the real one, and a mixin that names <init>
+   without a descriptor lands on that dead shell, so its handler never runs.
+   Fabric's model loading pipeline died exactly that way - no model plugin ever
+   modified a baked model, and Continuity's connected textures did nothing.
+   
+   The repair only touches that provable shape, and only for Fabric's model
+   loading mixin: the same-shaped selectors elsewhere wake machinery that never
+   ran under this bridge and Fabric's BlockEntityTypeMixin breaks registry
+   loading when woken, so they stay asleep until verified one by one.
+   
+   Release 26.2.0.125.
+ - `26.2.0.117.9-beta` modlist: let the config button open Fabric mods' config screens
+ - `26.2.0.117.8-beta` Merge remote-tracking branch 'upstream/26.2.x' into 26.2-NeoFobric
+ - `26.2.0.117.5-beta` neoforge: keep the string-id ConfigurationScreen constructor for older builds
+ - `26.2.0.117.4-beta` bridge: cross-loader Sodium and Iris support - config pages, id form, layout retarget, dependency gate, mirror link
+ - `26.2.0.117.3-beta` installer: keep the version id prefix and the profile name so launchers classify it right
+ - `26.2.0.117.2-beta` fix: patch-copy digests, private members kept, and @Environment stripping
+ - `26.2.0.117.1-beta` docs: how to run the tests in this fork, and the trap that looks like the bridge
+   
+   The file already listed the two NeoForge commands, so the additions are the
+   fork-specific parts: what each suite looks like right now (195/195 server,
+   12/12 client, 114/114 on the Fabric side), that the client run stops at the
+   main menu instead of exiting, how to run Fabric API's own gametests, and the
+   stale `tests/runs/client/tests` directory that makes :tests:runClient die with
+   "Adding duplicate key ... test_environment" - together with the two checks that
+   show it is not the bridge.
+   
+   Written bilingually like the README and the licence file, since this repository
+   is read in both languages.
+ - `26.2.0.117.0-beta` build: pin the version so release tags cannot poison it, and add the installer script
+   
+   A GitHub release keeps a tag in this branch forever, and the version calculator
+   turns any tag inside the build range into "26.2.0.116.0-beta-..." - a form FML
+   refuses to launch. Measured, on one unchanged tree with a tag on HEAD:
+   26.2.0.116 with the pin below, the -beta form without it. The tag's name does
+   not matter, so the fix is to stop reading tags at all: gradle.properties now
+   carries `version=`, which every build honours.
+   
+   tools/build-installer.sh bumps that number and builds, so a release is one
+   command; it prints the artifact and the version the jar reports. The production
+   client install then names everything neofobric-26.2.0.117-26.2-NeoFobric.
+ - `26.2.0.117` installer: the window says NeoFobric
+   
+   Three strings feed what the installer shows, and all three now name the fork:
+   the welcome line ("Welcome to the simple NeoFobric installer"), the launcher
+   profile it writes, and the version id, which changes from neoforge-<version> to
+   neofobric-<version>. The version id and the profile's version field have to
+   match exactly - the launcher resolves versions/<id>/<id>.json from it - so both
+   sides were renamed and a production install confirms the directory, the id and
+   the profile name all come out as neofobric-26.2.0.116-26.2-NeoFobric.
+   
+   Deliberately untouched: the mod id, the maven coordinates and every library
+   path stay NeoForge, because mods depend on those; only branding changed.
+ - `26.2.0.116` fix: let a resource lookup that starts from a platform class reach the mod jars
+   
+   BetterNether crashed on every world load once 26.201.3 was installed: its city
+   generator reads structure templates through
+   MinecraftServer.class.getResourceAsStream("/data/betternether/structure/..."),
+   which under Fabric works only because every mod shares one class path. Here the
+   mods live in one game module and MinecraftServer in the platform's, so the
+   lookup found nothing, the mod carried on with the null, and the first structure
+   it built died on it.
+   
+   The jar patcher already redirected ClassLoader#getResources for this family of
+   problem; it now also covers Class#getResource(AsStream) and
+   ClassLoader#getResourceAsStream, keeping the original receiver as the first
+   argument and asking it first, so nothing that works today changes.
+   
+   The fallback had to be widened too, which was the first attempt's mistake:
+   searching only the caller's own jar cannot find a file that belongs to a
+   different mod, and the wover classes ask for BetterNether's templates. The
+   bridge now indexes the entries of every Fabric jar and answers from there,
+   which is the equivalent of Fabric's single class path.
+   
+   Verified: the crash reproduces on the previous build and is gone after the fix
+   (the mod's own "Unable to find Structure" lines go from 42 to 0, the world
+   loads), the server suite still reports 114/114, a production server reaches
+   Done, and 37602 patched classes scan clean.
+   
+   Also updates the README: the verified mod list is 42 now (BetterNether, c2me
+   and sodium-extra added, the bclib family, RebornCore and the sophisticated trio
+   updated), Better Nether joins the stable corner since it loads and its city
+   structures generate, and the Create build in that set is named Create Fly.
+ - `26.2.0.115` docs: welcome bug reports, explain the slow first launch, and repeat the point
+   
+   Three additions to the README, all bilingual:
+   
+   - a Feedback section: reports are welcome and get fixed for as long as there
+     are tokens to burn, with what to include (game and loader version, mod list,
+     latest.log);
+   - why the first launch is slow: the bridge writes patched copies of the
+     Fabric-side mods into a cache, the Fabric API mixin anchors above all, and
+     touching the mod set invalidates that cache - so "slow once, fast after" is
+     the normal rhythm rather than a hang, plus the switch that bypasses it;
+   - the About section now says outright that this is not as good as Sinytra
+     Connector + FFAPI, and why it was written anyway: to answer Forbric's pile,
+     written by an AI all the same, with a pile that at least smells of chocolate.
+ - `26.2.0.114` docs: write the README and the licence notes bilingually
+   
+   Both files are read by people who do not read Chinese - and the licence notes
+   in particular are the kind of thing an English-speaking user checks before
+   trusting a fork - so every section now carries the Chinese text first and an
+   English rendering right after it, with upstream's own wording left verbatim in
+   English at the end so it can be compared with the original.
+   
+   Code blocks, the mod list, paths and commands are not duplicated; only the
+   prose is.
+ - `26.2.0.113` docs: say what this loader is, and where its licensing actually comes from
+   
+   The repository had no README and a licence file that only spoke for upstream
+   NeoForge, which left the two questions a visitor actually has unanswered: what
+   is this thing, and whose code is in it.
+   
+   README.md now states it plainly - a NeoForge fork with a bridge that runs the
+   real fabric-loader and Fabric API next to it, no Forge anywhere, and a plain
+   NeoForge when no Fabric mods are present. It also records the honest state: the
+   upstream Fabric API test flow passing 114/114 on the server with the one
+   self-contradicting tag assertion excluded, the built-in self-check, the 39 mods
+   that have actually been run, the end-dimension caveat, the FFAPI and Connector
+   incompatibilities, and that only this machine has been used to verify it.
+   
+   README-LICENSE.md keeps upstream's LGPL-2.1-only, EULA and CLA text, and adds
+   what was missing: our own code follows LGPL-2.1-only like its headers say, the
+   two Fabric API modules and fabric-loader are Apache-2.0, the loader fat jar
+   bundles third-party libraries under their own licences, and FFAPI (Apache-2.0)
+   and Sinytra Connector (MIT) were only ever referenced in comments - no code
+   copied, so no licence change is needed. Distribution stays per-component rather
+   than claiming one blanket licence.
+   
+   Also: the handoff documentation and the built installer are no longer in the
+   repository (both stay local, ignored by .gitignore), so a fresh clone holds the
+   source only. Build the installer with :neoforge:installerJar.
+ - `26.2.0.112` loader: pin the fork with five upstream PRs merged, and ship it
+   
+   The fork now carries five unmerged upstream PRs on top of 0.19.5: the zip
+   filesystem read-only fix (#1168), custom class loaders for game providers
+   (#1146, a default method so the bridge needs no change), correct replacement
+   suggestions for unsatisfiable ranges (#1166), plain-text mod tree nodes (#1165)
+   and the dark mode / OS theme provider (modmuss50#3). #1097 (signer propagation)
+   was left out: it changes the Knot class-loading path the bridge does not use.
+   
+   The only conflict was build.gradle, where the dark-mode branch wanted to
+   downgrade tiny-remapper, class-tweaker and mapping-io; our versions were kept,
+   and its new flatlaf dependency was taken because the dark mode is built on it.
+   The fork then bumped the loader to 0.19.5.1 and moved its window from AWT Frame
+   to Swing JFrame, which is what lets FlatLaf apply - so the jar name, the
+   installer's embedded directory and the manifests' coordinate all follow the
+   source and now read 0.19.5.1.
+   
+   Verified with the merged sources: :fabricbridge:compileJava, flatlaf relocated
+   into the fat jar as impl.lib.flatlaf, and the production server reaching Done on
+   both the four-PR and the five-PR build with no new failures. Installer
+   26.2.0.117, sha1 fd3c17e1c8617b322caf3f33d052ee40d50debfe.
+ - `26.2.0.111` build: make a fresh clone and CI work without a manual loader checkout
+   
+   A plain clone failed in the configuration phase: the fabric-loader checkout was
+   git-ignored while neofobric.fabricLoader.local defaulted to true, and the
+   distribution additionally referenced a fabric-loader version with a "+local"
+   suffix that exists nowhere else.
+   
+   Defaulting to the released artifact instead is not the way out, and that is a
+   measured result rather than a preference: the published
+   net.fabricmc:fabric-loader jar bundles a different shaded gson (no setLenient)
+   and a different class-tweaker (no getAllEnumExtensions) than the checkout
+   builds, so the bridge - which compiles against exactly those internals - fails
+   to compile against it. The pinned checkout therefore stays the supported build.
+   
+   - fabric-loader is now a submodule of the fork the project pins
+     (c68453a616b305897c1d22e1d2192d9e71d44aa0, version 0.19.5) and no longer
+     ignored, so GitHub shows the repository link instead of an empty directory.
+   - settings.gradle fetches that submodule on demand with providers.exec; a raw
+     ProcessBuilder is refused by the configuration cache as an external process
+     started at configuration time.
+   - neofobric.fabricLoader.version is the fallback when the checkout is missing,
+     and everything referenced by a distribution (dev runtime capability and
+     installer embedding) now uses the released version.
+   - dropped the upToDateWhen predicate on buildFabricLoader: a checkout whose
+     sources changed still reported UP-TO-DATE, and because an up-to-date result
+     records the current input snapshot, the predicate had already made that lie
+     stick.
+   
+   Verified: a deleted checkout is cloned back from the pinned commit and rebuilt
+   by :fabricbridge:compileJava alone; the installer embeds the jar under
+   net/fabricmc/fabric-loader/0.19.5/ and the install log validates its checksum;
+   the production server reaches Done; 11388 scanned classes with none unreadable.
+ - `26.2.0.110` open Fabric extended menus by writing and reading their opening data
+   
+   The attempts and the fix, squashed: serving the three Fabric menu injections
+   that NeoForge's second openMenu overload displaced was tried and reverted (the
+   widened handler came out half-applied, which is worse than the missing hook),
+   and that attempt uncovered the patch result chain that let one pass's output
+   overwrite another's.
+   
+   The menu is now opened by the bridge instead. It writes the provider's opening
+   data into the extra-data buffer on the server, so NeoForge takes its advanced
+   open-screen path instead of the vanilla packet that disconnects the client, and
+   reads that data back on the client to build the menu through Fabric's own
+   three-arg create. Fabric API's three injections stay stripped, and the lookup
+   helper now opens the actual override when only an anonymous class declares it.
+ - `26.2.0.109` docs: the production re-test, the bclib verdict, and the patcher's tested helpers
+   
+   Squashed from this round's documentation and test work: the production-client
+   re-test with the current build (and the phantom compile errors a stale main
+   output caused), the classification of bclib's progress-screen error as a
+   mod-side call made off the render thread, and the patcher's pure helpers pinned
+   by unit tests together with the handoff document split into per-era files.
+ - `26.2.0.108` Merge remote-tracking branch 'upstream/26.2.x' into 26.2-NeoFobric
+ - `26.2.0.105` self-check: the event inventory travels with the bridge, and a dedicated server reports without a player
+   
+   The stage-60 inventory lived only in the handoff document, the self-check reported a bare "N/M wired", and
+   a dedicated server without players armed its checks and then never said anything. Both are closed:
+   
+   - BridgeSelfCheck.INVENTORY carries the 15 canonical rows (11 self-armed, 4 player-driven) with the note
+     saying what verifies each, so a run reports the inventory row by row instead of as a count, and a new
+     event is added in the document and in the bridge in the same move.
+   - progressServer no longer waits for a player: after a grace period (400 ticks by default, raised with
+     -Dneofobric.selfCheckServerTicks) it reports with the join row marked unexercised. The client-only rows
+     are marked n/a on a dedicated server rather than counting as silent, and the three load rows are marked
+     unexercised when no player is around - none of that may cry wolf.
+   
+   A/B with matching mod sets on both sides: without a player the report lands as 5/9 wired with the join and
+   load rows unexercised; with a client attached the same server reports 9/9 wired, chunks, entities and
+   block entities included. So the no-player silence of those rows is the environment, not a missed hook. The
+   first attempt at the comparison ran the test pack on the server and the user's pack on the client, and the
+   login rejected it - a comparison starts with matching environments.
+   
+   applyAllFormatting came up in the same round: patches may not change imports or an access level, so the two
+   widening patches (RegistryDataLoader's load overload, GuiRenderer's picture-in-picture map) now name their
+   members in the access transformer instead, and the ten patches that added imports use fully-qualified names
+   (the house style already). The checker passes.
+   
+   Installer 26.2.0.104, sha1 0b794b5af7d62b0e0b5444342e3a2f6f360fc791.
+ - `26.2.0.104` NeoFobric: the patch-pass race, the shears unions, and five more restored vanilla call shapes
+   
+   Stages covered (subjects as they were committed on the way here):
+   - bridge: fix the widen-set race that hung the patch pass; shears unions for pumpkin/tripwire
+   - platform: put the vanilla call shapes back for five more Fabric hooks; three scanner fixes
+ - `26.2.0.103` NeoFobric: the door pattern - bone meal, the break path, the HUD, and the vanilla call-site census
+   
+   Stages covered (subjects as they were committed on the way here):
+   - platform: open the vanilla-shaped door where the platform rerouted the call
+   - tools: census every vanilla call site NeoForge took away
+   - docs: settle when a Fabric hook can be served, read-shaped versus write-shaped
+   - platform: make the vanilla bone-meal call a door that relays to the platform
+   - platform: give the break path and the HUD their vanilla call sites back
+ - `26.2.0.102` NeoFobric: unreachable detection, the trapdoor, and the placement-sound and bubble-column unions
+   
+   Stages covered (subjects as they were committed on the way here):
+   - tools: catch injections that land in code nothing calls any more
+   - platform: give the vanilla trapdoor climb check its caller back
+   - docs: overnight wrap-up for the anchor-repair night
+   - platform: ask the vanilla placement-sound and bubble-column calls again
+   - bridge: recognise an anchor that moved into a method of its own
+ - `26.2.0.101` NeoFobric: the bytecode verifier and the union batches - friction, sound, light, blast resistance, bounciness, scaffolding (dead 68 -> 44)
+   
+   Stages covered (subjects as they were committed on the way here):
+   - Create: fan washing verified in-world, and the last dead anchor retargeted
+   - tools: verify injection anchors at bytecode level, and report the real census
+   - bridge: retarget anchors the platform moved, and give the breathing checks back
+   - platform: let the friction and sound call sites hear both loaders
+   - platform: union the light, blast-resistance and bounciness chains, and sharpen the retarget valve
+   - platform: union the scaffolding check, and make the retarget valve understand parameter binding
+   - bridge: take the enum-extension targets from the class tweakers, not from a running patch race
+ - `26.2.0.100` NeoFobric: startup speed (parallel patching, patched-jar cache) and the block-entity packet
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: patch the Fabric jars in parallel, and time the startup phases
+   - NeoFobric: prepare the Fabric mixin configs before the game loads, and cache the patched jars
+   - NeoFobric: log where the schematic table's upload progress stops moving
+   - NeoFobric: let a block entity's packet reach the client again, and sweep the anchor surface
+ - `26.2.0.99` NeoFobric: loader and library details - bundled MixinExtras, loader-by-metadata, POI aliases, the modified-value order fix
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: stop reordering the leading value of @ModifyExpressionValue handlers
+   - chore: keep the tools the docs point at in the repository
+   - NeoFobric: bundle MixinExtras 0.5.5, the version Fabric mods are built against
+   - NeoFobric: keep access-widened methods overridable
+   - NeoFobric: decide a jar's loader by its newest metadata, NeoForge then Fabric then Forge
+   - NeoFobric: let a mod map a block to two point-of-interest types, the way vanilla does
+ - `26.2.0.98` NeoFobric: storage bridge, Fuzs support, platform-namespace shading, two bug fixes and an exit watchdog
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: storage bridge, Fuzs support, platform-namespace shading, two bug fixes and an exit watchdog
+ - `26.2.0.97` NeoFobric: the platform-shape fixes - stale RETURN ordinals, split modules, a null parts array, enum extensions
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: a stale RETURN ordinal heals itself, and one Fabric module no longer comes from two jars (installer 26.2.0.126)
+   - NeoFobric: the platform stops reading a null parts array from Fabric multipart entities (installer 26.2.0.127)
+   - NeoFobric: Fabric enum extensions reach the target again, and a GL debug context can be asked for (installer 26.2.0.128)
+ - `26.2.0.96` NeoFobric: the audit round - Create's block-entity behaviours, the client mixin audit, the event manifest and networking inventory
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFabric: attach Create's block entity behaviours from the lookup when the tick has not run yet (installer 26.2.0.128)
+   - NeoFobric: the client mixin audit converges (0 real failures left), and the record is corrected: in production a missing anchor is skipped silently (installer 26.2.0.133)
+   - NeoFobric: the self-check reports on dedicated servers, and a client-only Fabric module stops handing its mixins to one (installer 26.2.0.137)
+   - NeoFobric: the event bridge gets its manifest and networking inventory, and three Fabric features return through the platform's own call sites (installer 26.2.0.125)
+   - NeoFobric: drop every mod-named fix from the mixin patcher, keeping only what is not adaptation (installer 26.2.0.125)
+ - `26.2.0.95` NeoFobric: the event call sites, Fabric's tooltips, and the patch chain's annotation rewrites
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFabric: stop crashing on vanilla's dev-only positional-attribute guard, and write down what the reference ports do (installer 26.2.0.112)
+   - NeoFabric: point Fabric's tooltip injections at the methods NeoForge split them into (installer 26.2.0.114)
+   - NeoFabric: fire Fabric's block-entity and sleep events from the platform's own call sites, and stop the patch chain from discarding annotation rewrites (installer 26.2.0.116)
+   - Keep the local gametest reports out of the tree
+   - NeoFabric: resolve handler realignment against the game that is actually running (installer 26.2.0.120)
+ - `26.2.0.94` NeoFobric: the first production runs, and two design verdicts (cross-loader Sodium/Iris, the tag case)
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: the three production failures (same mod in both loaders, MDK-style ids, a repeated attribute pass), installer 26.2.0.104
+   - NeoFobric: an installed client's split packages, Twilight Forest's ModifyVariable, and aborted entrypoints, installer 26.2.0.106
+   - docs: the cross-loader Sodium/Iris verdict, with the evidence for why the bridge cannot serve it
+   - docs: decision on the tag case (leave it), what FFAPI does about it, and the compatibility recheck
+ - `26.2.0.93` NeoFobric: the client-side bridges - registry window past the entrypoints, channels, HUD layers, client tags
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: the registry window across the client entrypoints, and Fabric's payload shapes
+   - NeoFobric: restore Fabric's channel declarations, and stop the loaders stepping on each other's payloads
+   - NeoFobric: Fabric's HUD layer API on NeoForge's HUD, and its client tag API on the game's own files
+ - `26.2.0.92` NeoFobric: the first content layers - FCAP and Create Fly, creative tabs, the block-break event, the registry window
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: ForgeConfigAPIPort and Create Fly, Create's item rendering, creative tab paging
+   - NeoFobric: the block break event, the registry window, and the acceptance probe
+   - NeoFobric: five mechanism fixes for Create, and vanilla creative tabs kept first
+ - `26.2.0.91` NeoFobric: run Fabric mods on NeoForge 26.2 - loader bootstrap, access wideners, mod listing
+   
+   Stages covered (subjects as they were committed on the way here):
+   - NeoFobric: run Fabric mods on NeoForge 26.2 - loader bootstrap, access wideners, mod listing
+ - `26.2.0.90` Update Mixin dependencies (#3623)
+ - `26.2.0.90` Update Mixin dependencies (#3623)
+ - `26.2.0.89` New Crowdin updates (#3484)
+ - `26.2.0.89` New Crowdin updates (#3484)
+ - `26.2.0.90` Merge remote-tracking branch 'upstream/26.2.x' into 26.2-legacyPayloadFix
+ - `26.2.0.88` [26.2] Add neoforge API for the ManagementApi (#2647)
+ - `26.2.0.87` [26.2] Fix registry-based conditions in datapack registry and reloadable registry loading (#3451)
+ - `26.2.0.86` Deprecate CreativeModeTab's tabsImage for removal (#3467)
+ - `26.2.0.85` Implement SnapshotJournal#isInTransaction and tests for it (#3173)
+   
+   Co-authored-by: Technici4n <13494793+Technici4n@users.noreply.github.com>
+ - `26.2.0.84` [26.2] Fix full flower pot lookup using ID instead of flower block (#3476)
+ - `26.2.0.83` Automatically register flower-containing pots to empty pot map (#3470)
+ - `26.2.0.82` Deprecate Font#enableTextTextureLinearFiltering for removal (#3468)
+ - `26.2.0.81` Fix keypresses being ignored by KeyBindsList after selecting using mouse (#3466)
+ - `26.2.0.80` New Crowdin updates (#3440)
+ - `26.2.0.79` Ignore next key release for new selection by KeyBindsList (#3446)
+ - `26.2.0.78` Fix SoundDefinition's SOUND type using the wrong jsonString (#3460)
+ - `26.2.0.77` Log and ignore errors from parsing pack overlays (#3454)
+ - `26.2.0.76` Throw exception in dev if duplicate stacks are added to creative mode tab (#3456)
+ - `26.2.0.75` Clarify javadocs of `SelectMusicEvent` (#3271)
+ - `26.2.0.74` Fix vanilla connection initialization race (#3415)
+ - `26.2.0.73` [26.2] Add support for inline models to conditional model loader (#3347)
+ - `26.2.0.72` Mark POI type and game event registries as synced (#3438)
+ - `26.2.0.71` Stop spawning boat at 0,0,0 when boat is dispensed (#3434)
+   
+   Co-authored-by: mezz <tehgeek@gmail.com>
+ - `26.2.0.70` Fix ModDisplayInfo javadoc typo: authors to description (#3427)
+ - `26.2.0.69` [26.2] Fix fluid interactions not using fluid-dependent isPushedByFluid() method (#3426)
+ - `26.2.0.68` Always log client mod loading warnings (#3430)
+ - `26.2.0.67` Add ScreenEvent.Preedit event (#3410)
+ - `26.2.0.66` Fix mod description translations & add fallback for old key (#3407)
+ - `26.2.0.65` Allow querying the full data map via RegistryLookup (#3424)
+ - `26.2.0.64` Fix network compatibility with Fabric during configuration phase (#3417)
+ - `26.2.0.63` New Crowdin updates (#3404)
+ - `26.2.0.62` Skip logoFile warning if bannerFile or iconFile is present (#3413)
+ - `26.2.0.61` Increment Y offset when BossEventProgress is canceled (#3414)
+ - `26.2.0.60` [26.2] Fix modded non-waterlike fluids not affecting fall distance (#3408)
+ - `26.2.0.59` Improve mod list icon and banner rendering (#3397)
+ - `26.2.0.58` Handle component click events ourselves in mod list screen (#3398)
+ - `26.2.0.57` 26.2.0 Stable
+ - `26.2.0.56-beta` New Crowdin updates (#3395)
+ - `26.2.0.55-beta` [26.2] Fix custom fluid movement only working when eyes are in fluid (#3402)
+ - `26.2.0.54-beta` Replace IClientMobEffectExtensions rendering methods with new ones (#3318)
+ - `26.2.0.53-beta` Add cancellation result to `ItemStackedOnOtherEvent` (#3393)
+ - `26.2.0.52-beta` Remove EditBox filter functionality (#3370)
+ - `26.2.0.51-beta` Update Gradle and other dependencies (#3334)
+   
+   Co-authored-by: Luke Bemish <53243629+lukebemish@users.noreply.github.com>
+ - `26.2.0.50-beta` Overhaul the mods list screen (#3073)
+ - `26.2.0.49-beta` [26.2] Re-implement entity fluid interaction patches (#3249)
+   
+   Co-authored-by: mezz <tehgeek@gmail.com>
+ - `26.2.0.48-beta` Fix `PlayerDestroyItemEvent` returning air when a blocking item (shield) is broken (#3238)
+ - `26.2.0.47-beta` Create new damage container when blocking a goat's attack (#3367)
+   
+   Co-authored-by: Caltinor <62700786+Caltinor@users.noreply.github.com>
+ - `26.2.0.46-beta` Accept zero ticks of invulnerability in DamageContainer (#3368)
+ - `26.2.0.45-beta` [26.2] Fix OBJ model loader ignoring ModelState (#3355)
+ - `26.2.0.44-beta` Fix c:storage_blocks/copper item and block tag containing wrong copper block (#3378)
+ - `26.2.0.43-beta` [26.2] Combine PlayerEvent.EntityInteract and PlayerEvent.EntityInteractSpecific into one event (#3339)
+ - `26.2.0.42-beta` Override context-aware getPlaceSound in SolidBucketItem (#3373)
+ - `26.2.0.41-beta` Hotfix PlayerSwitchHotbarSlotEvent firing logic (#3366)
+ - `26.2.0.40-beta` Move ContainerScreenEvent.Render.Foreground to ScreenEvent (#3342)
+ - `26.2.0.39-beta` [26.2] Implement PlayerSwitchHotbarSlotEvent (#3276)
+ - `26.2.0.38-beta` Fix nullability annotations on ScreenEvent$Opening (#3212)
+ - `26.2.0-beta`  legacyPayloadFix
+ - `26.2.0.37-beta` [26.2] Add accumulated integral scroll amounts to InputEvent.MouseScrollingEvent (#3354)
+ - `26.2.0.36-beta` [26.2] Filter ItemAttributeModifiers sent to non-NeoForge clients (#3346)
+ - `26.2.0.35-beta` [26.2] Override RegistryOps#withParent() in ConditionalOps (#3351)
+ - `26.2.0.34-beta` [26.2] Fix stencil handling in Vk backend (#3349)
+ - `26.2.0.33-beta` [26.2] Fix unsynced datamaps on synced datapack registries getting lost in singleplayer (#3337)
+ - `26.2.0.32-beta` [26.2] Fix certain trim quads being invisible on trimmed armor items (#3343)
+ - `26.2.0.31-beta` [26.2] Remove redundant particle patches (#3341)
+ - `26.2.0.30-beta` Remove neoforge:nametag_distance attribute (#3333)
+   
+   This attribute has been superseded by Vanilla's minecraft:name_tag_distance attribute.
+ - `26.2.0.29-beta` Fix registry alias loop detection (#3315)
+ - `26.2.0.28-beta` Update NeoForm 26.2 to ver. 2 (#3329)
+ - `26.2.0.27-beta` Fire PlayerContainerEvent.Open for nautilus inventory menu (#3326)
+ - `26.2.0.26-beta` New Crowdin updates (with new language he_il) (#3246)
+ - `26.2.0.25-beta` Fix base components not respecting toValueComponent (#3320)
+ - `26.2.0.24-beta` API for blocks to declare whether they're relocatable from a given area (#3231)
+ - `26.2.0.23-beta` [26.1] Add conditional model loader (#3184)
+ - `26.2.0.22-beta` Fix FakePlayer leaking CriteriaTrigger listener entries (#3268)
+ - `26.2.0.21-beta` Broaden spawn rule helpers to accept subclasses of the entity types (#3245)
+ - `26.2.0.20-beta` Fix AddSectionGeometryEvent renderers not being called (#3301)
+ - `26.2.0.19-beta` Add support for precise appending of data components and other tooltip entries to item tooltips (#3132)
+ - `26.2.0.18-beta` Update FluidStackSlotDisplay to keep track of a FluidStackTemplate to mirror SlotDisplay.ItemStackSlotDisplay (#3291)
+ - `26.2.0.17-beta` Fix crash when clicking mod links from main menu mod list screen (#3256)
+ - `26.2.0.16-beta` Use extension interface for TooltipFlag patch, and add shouldDisplayAllInformation method (#3286)
+ - `26.2.0.15-beta` [26.2] Reimplement missing `AbstractGameRulesScreen` patch (#3297)
+ - `26.2.0.14-beta` Fix BossHealthOverlay yOffset increment not using customizable value from the event (#3269)
+ - `26.2.0.13-beta` Add a boolean to DamageContainer to disable damage side effects (#3284)
+ - `26.2.0.12-beta` [26.2] Add missing display property to `ItemTooltipEvent` (#3293)
+ - `26.2.0.11-beta` Allow more fine grain control via RegisterRenderStateModifiersEvent of model part visibility (#3290)
+ - `26.2.0.10-beta` Update parameters that get proxied through RenderArmEvent (#3288)
+ - `26.2.0.9-beta` Implement entity attribute for gliding flight (#3192)
+   
+   Co-authored-by: Sara Freimer <sara@freimer.com>
+ - `26.2.0.8-beta` Send initial listening channels to server during negotiation (#3277)
+   
+   This fixes a race condition where the server may begin configuration before receiving known common channels from the client.
+   
+   Closes #3275
+ - `26.2.0.7-beta` Update C tags to include 26.2 content (#3251)
+ - `26.2.0.6-beta` Exclude main LWJGL dependency from FML-loader (#3250)
+ - `26.2.0.5-beta` [26.2] Fix modded debug entries not being visible upon initial game load (#3235)
+ - `26.2.0.4-beta` [26.2] Fix air bubbles overlapping hunger bar (#3248)
+ - `26.2.0.3-beta` Fix attribution of damage from mobs and players (#3243)
+ - `26.2.0.2-beta` [26.2] Fix sulfur cubes not being placeable from buckets (#3237)
+ - `26.2.0.1-beta` Fix misapplied patch in LootPool (#3228)
+ - `26.2.0.0-beta` Bump to 26.2
+ - `26.1.2.95` Refactor pause screen mods button to be a sprite icon
+   
+   To match the title screen change
+ - `26.1.2.94` Remove redundant broken fix for MC-158205
+   
+   The issue was fixed in 24w44a, which renders our patch redundant. The
+   fix was broken during porting when the other parts of the fix was not
+   reimplemented.
+   
+   Fixes #3211
+ - `26.1.2.93` Fix hook for CanPlayerSleepEvent
+   
+   Fixes #3220
+ - `26.1.2.92` Bump to RC2
+ - `26.1.2.91` Bump to RC1
+ - `26.1.2.90` Fix lastHurt tracking post-reduction damage (#3203)
+   
+   Co-authored-by: Brennan Ravenscroft <Bward7864@gmail.com>
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.2.89` Bump to pre-6
+   
+   Co-Authored-By: skirazavr <skirazavr@gmail.com>
+ - `26.1.2.88` Add additional context to the block bounce extensions
+ - `26.1.2.87` [26.2] Add API for custom feature renderers (#3199)
+ - `26.1.2.86` [26.2] Fix up the mods button location by refactoring it into a sprite button (#3200)
+ - `26.1.2.85` [26.2] Allow block bounce restitution to be state specific (#3208)
+ - `26.1.2.84` Relocate `FlipFrameEvent` call to match inlined `RenderSystem.flipFrame` call
+ - `26.1.2.83` Fix screen stacking not working correctly
+ - `26.1.2.82` Run datagen
+ - `26.1.2.81` Port to pre4
+ - `26.1.2.80` Fix entity subpredicate replacement
+ - `26.1.2.79` Add back Gradle property to include artifacts in installer
+ - `26.1.2.78` Generate finalize spawn targets
+ - `26.1.2.77` Port to 26.2-pre-2
+   
+   Co-Authored-By: Dennis C <11262040+XFactHD@users.noreply.github.com>
+   Co-Authored-By: RogueLogix <9971693+RogueLogix@users.noreply.github.com>
+ - `26.1.2.76` Add missing nullable annotations to IPlayerExtension#openMenu (#3215)
+ - `26.1.2.75` Fix lastHurt tracking post-reduction damage (#3203)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.2.74` Fix some inconsistencies in FluidUtil#tryPlaceFluid and allow calling FluidUtil methods from a transactional context (#3207)
+   
+   - Added a variant of `FluidUtil#tryPickupFluid` that doesn't fall back to picking up from a fluid handler
+   - Fix `DispenseFluidContainer` deleting items due to passing the wrong stack to `consumeWithRemainder`
+ - `26.1.2.73` Add flip frame event for managing per-frame GPU resources and rotating custom dynamic uniforms. (#3197)
+ - `26.1.2.72` Expose a helper to clear StackCopySlot's cachedReturnStack (#3205)
+ - `26.1.2.71` 26.1.2 Stable
+ - `26.1.2.70-beta` Various fixes to damage pipeline events (#3101)
+ - `26.1.2.69-beta` [26.1] Allow a null return from ItemAcccess#update to indicate container item should be consumed (#3189)
+ - `26.1.2.68-beta` Fix invisible channel name text on ModMismatchDisconnectedScreen (#3196)
+ - `26.1.2.67-beta` Fix nullability on crafting player (#3188)
+ - `26.1.2.66-beta` Patch to fix MC-308222 by persisting `_WG` heightmap to and from worldgen chunk save (#3180)
+ - `26.1.2.65-beta` Add missing nullability annotations to ItemeAccess#exchange, and DataComponentHolderResource#with (#3187)
+ - `26.1.2.64-beta` Reimplement access to OBJ model part names and root parts, and remove double prefix from nested groups for part visibility checks (#3169)
+ - `26.1.2.63-beta` [26.1] Cleanup TagBuilder patch (#3183)
+ - `26.1.2.62-beta` Expose IWithData#getData helper to TypedInstance implementations (#3185)
+ - `26.1.2.61-beta` Fix CustomClickActionEvent missing player context in configuration phase (#3175)
+   
+   This PR adds `GameProfile` context to the CustomClickActionEvent so the sending player can be identified in the configuration phase.
+ - `26.1.2.60-beta` Query crafting remainders prior to shrinkage to fix bug caused by querying the empty stack's remainder (#3179)
+ - `26.1.2.59-beta` [26.1] Retain datapack reload listeners in ReloadableServerResources (#3172)
+   
+   This PR allows mods to opt-in to retaining their reload listeners for the lifetime of the current reload. Opt-in is done via `AddServerReloadListenersEvent#addRetainedListener`, and retained listeners are available through `ReloadableServerResources#getListener`. You can get a `ReloadableServerResources` through `server.getServerResources().managers()`.
+ - `26.1.2.58-beta` Add CustomClickActionEvent (#3167)
+   
+   Co-authored-by: Swedz <me@swedz.net>
+   
+   This new event allows mods to react to players clicking chat components with custom click actions (`ClickEvent.Custom`).
+ - `26.1.2.57-beta` Use ItemStack sensitive `getCraftingRemainder` in vanilla code (#3157)
+ - `26.1.2.56-beta` Handle exception gracefully when reading optional pack meta (#3068)
+   
+   Also fixes some stale FML translation keys.
+ - `26.1.2.55-beta` Add enchanted loot events (#3065)
+   
+   This PR adds `EnchantedBlockLootEvent` and `EnchantedEntityLootEvent`, which replace the now-long-gone `LootingLevelEvent`, allowing mods to contextually modify the levels of enchantments requested in loot contexts.
+ - `26.1.2.54-beta` Fix AnyHolderSet being unusuable in datagen (#3170)
+   
+   This PR fixes the inability to datagen an AnyHolderSet for a data registry, due to a flawed assumption that we could pull a `RegistryLookup` out of the `BuildState`. Turns out we can only do that for builtin registries.
+ - `26.1.2.53-beta` [26.1] Split TagsUpdatedEvent and extend provided context (#3171)
+ - `26.1.2.52-beta` [26.1] Remove NoneBiomeModifier in favor of loading conditions (#3165)
+ - `26.1.2.51-beta` Add support for part visibility in ExtendedModelTemplate (#3166)
+ - `26.1.2.50-beta` Expose Game Profiles of Command Sources for Permission Checks (#3154)
+ - `26.1.2.49-beta` Update IClientItemExtensions#getArmPose with proper enum extension docs (#3160)
+ - `26.1.2.48-beta` [26.1] Re-implement support for emissivity in item layer models (#3137)
+   
+   This PR reimplements the ability for item layer models to be emissive, using the following syntax:  
+   
+   "layer0": {
+       "sprite": "minecraft:item/redstone",
+       "neoforge_data": {
+           "light_emission": 15
+       }
+   }
+ - `26.1.2.47-beta` [26.1] Froglight Conventional Tag (#3152)
+ - `26.1.2.46-beta` Fire LevelEvent.Unload from Minecraft#clearClientLevel (#3151)
+   
+   This PR fixes #3150 by firing LevelEvent.Unload from Minecraft#clearClientLevel, which is the remaining site (out of three) in Minecraft where the level changes.
+ - `26.1.2.45-beta` Move useful methods from StructureTemplateBuilder to TemplateBuilderHelper (#3159)
+ - `26.1.2.44-beta` [26.1] Limit initial capacity size for collections and maps during network decode (#3163)
+ - `26.1.2.43-beta` [26.1] Rework the `RegisterDebugEntriesEvent` event (#3144)
+ - `26.1.2.42-beta` Add window resize event (#3145)
+ - `26.1.2.41-beta` [26.1] Fix missing block model rendering with "random" texture (#3139)
+ - `26.1.2.40-beta` [26.1] Work around item atlas sprites being invisible behind translucent block atlas sprites in DynamicFluidContainerModel (#3131)
+ - `26.1.2.39-beta` Add additional registries to `c:hidden_from_recipe_viewers` (#3103)
+ - `26.1.2.38-beta` [26.1] Allow BEs to react to structure rotation (#3142)
+ - `26.1.2.37-beta` Unfinalize StackCopySlot#remove to allow extenders to increment crafting counts similar to vanilla result slots (#3147)
+ - `26.1.2.36-beta` Allow non immediately resolvable custom HolderSets to skip content validation similar to how HolderSet.Named already behaves (#3143)
+ - `26.1.2.35-beta` [26.1] Add optional `--uncached` flag to datagen (#2939)
+ - `26.1.2.34-beta` Add more context for ModifyDefaultComponentsEvent modifiers (#3122)
+ - `26.1.2.33-beta` [26.1] Fix GLMs failing to resolve tags during loading (#3130)
+   
+   In #3061 a bug was introduced that caused GLMs to be unable to deserialize tags (the same underlying issue as #1259). This fixes the GLM-specific issue and makes a small change to DataMap loading to further mitigate #1259.
+ - `26.1.2.32-beta` [ci skip] New Crowdin updates (#3126)
+ - `26.1.2.31-beta` Capture final target position for EnderMan & item teleport hook (#3119)
+ - `26.1.2.30-beta` [26.1] Fix potential memory leak in models baked with ComposedModelState (#3125)
+ - `26.1.2.29-beta` Add client config for skipping modded splashes when vanilla is modified (#3081)
+ - `26.1.2.28-beta` Update fancy_mod_loader_version to v11.0.13 (26.1.x) (#3127)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.27-beta` Fail configs whose values do not accept their own defaults (#3120)
+ - `26.1.2.26-beta` Replace leather in vanilla recipes with c:leathers (#3083)
+ - `26.1.2.25-beta` Reset flat generator settings layers on refresh (#3117)
+ - `26.1.2.24-beta` Fix ValueInput#keySet throwing for empty inputs (#3123)
+ - `26.1.2.23-beta` Remove unimplemented hooks in IBaseRailBlockExtension (#3084)
+   
+   This removes `IBaseRailBlockExtension#getRailMaxSpeed` and `IBaseRailBlockExtension#onMinecartPass`, as re-implementing them effectively requires redesigning them.
+ - `26.1.2.22-beta` Fix TagEmptyCondition working for loaded-but-empty tags (#3114)
+   
+   This PR adds back `ICondition$IContext#getTag` and uses it in `TagEmptyCondition` to evaluate if a pending tag's contents are empty, instead of relying on `IContext#isTagLoaded`. This fixes `TagEmptyCondition` not working for loaded-but-empty tags.
+ - `26.1.2.21-beta` Fire the BreakBlockEvent on the client and server (#3064)
+   
+   This PR moves BlockEvent.BreakEvent to a standalone top-level class BreakBlockEvent, and updates the firing logic to fire BreakBlockEvent on the client, instead of only firing it on the server. It still preserves the ability to send a packet when cancelled only on the server, but this is an opt-in behavior now.
+ - `26.1.2.20-beta` Replace the GLM master list with a priority system (#3061)
+   
+   This MR removes the old `global_loot_modifiers.json` system which was used to dictate GLM execution order, and replaces it with a `priority` field on GLM data files. GLMs with a higher priority will be executed before those with a lower priority. The default priority is 1000. This allows anyone to decide, out of context, when their GLMs need to run, instead of needing to know the names of all GLMs in the environment first.
+   
+   This is a breaking change for mods that provide new GLM types, as it changes the constructor signature of `LootModifier`.
+ - `26.1.2.19-beta` [26.1] Move late stages of mod loading out of the first resource load (#3003)
+ - `26.1.2.18-beta` Update dependency net.fabricmc:sponge-mixin to v0.17.3+mixin.0.8.7 (26.1.x) (#3110)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.17-beta` Fix chunk type cache being cleared too early during save (#3105)
+ - `26.1.2.16-beta` Fix NPE when getting an Attachment from a fake player (#3106)
+ - `26.1.2.15-beta` Update dependency net.neoforged:bus to v8.0.5 (26.1.x) (#3097)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.14-beta` Bump MixinExtras to 0.5.4 (#3102)
+ - `26.1.2.13-beta` Update FML to v11.0.12 and Mixin to v0.17.1 (#3098)
+   
+   Mixin now has enum extensions
+ - `26.1.2.12-beta` Fix itemStack in RenderTooltipEvent.Texture always returning minecraft:air (#3091)
+ - `26.1.2.11-beta` Add iron and copper bars convention tags (#3054)
+ - `26.1.2.10-beta` [26.1] Remove broken PoseStack from AddSectionGeometryEvent.SectionRenderingContext (#3090)
+ - `26.1.2.9-beta` [26.1] Fix ModifyRecipeJsonsEvent implementing IModBusEvent despite firing on the game event bus (#3096)
+ - `26.1.2.8-beta` Make StackCopySlot take a slot idx and have ResourceHandlerSlot provide it (#3093)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.2.7-beta` Clear memoized biome generation settings in FlatLevelSource (#3086)
+ - `26.1.2.6-beta` Add removeIf to BuildCreativeModeTabContentsEvent (#3080)
+ - `26.1.2.5-beta` Make built-in resource pack overlays work (#2868)
+ - `26.1.2.4-beta` Remove AbstractContainerScreen#slotColor and rename getters (#3082)
+ - `26.1.2.3-beta` Remove terminally deprecated methods and classes (#3028)
+ - `26.1.2.2-beta` Added convenience overloads to set sprite/material with defaulted transparency (#3079)
+ - `26.1.2.1-beta` [26.1] Allow arbitrary categories for the recipe advancement builder (#3072)
+ - `26.1.2.0-beta` Update to 26.1.2 (#3076)
+ - `26.1.1.15-beta` [26.1] Add optional player context to Item.TooltipContext (#3075)
+ - `26.1.1.14-beta` [26.1] Allow world clocks to ignore paused states (#3057)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.1.13-beta` [26.1] Allow Hand Transforms for Items other than crossbows (#3017)
+ - `26.1.1.12-beta` [ci skip] Remove some patch rejects (#3047)
+ - `26.1.1.11-beta` [26.1] Add convenience method for AvatarRenderer render state modifier (#3067)
+ - `26.1.1.10-beta` Ensure commands are synced when waiting on a GL fence to avoid a deadlock (#3069)
+ - `26.1.1.9-beta` [ci skip] New Crowdin updates (#3050)
+ - `26.1.1.8-beta` [26.1] Add events for registering cauldron interactions (#2999)
+ - `26.1.1.7-beta` Fix MC-271761: Resource filter namespace leak (#2974)
+ - `26.1.1.6-beta` Create Dynamic Armor Trim System (#3038)
+   
+   Fixed the need to add armor trim palettes and patterns to the `armor_trims.json` atlas, as its now done automatically. This will fix modded trims and palettes not properly working with each other.
+   
+   Added a new item model that dynamically renders armor trims on items. Helper methods have been added to vanilla's item model datagen to allow for easy model registration. This removes the need to use vanilla's `TrimMaterialProperty` in the item json and will allow all registered armor trim palettes to work with your item.
+ - `26.1.1.5-beta` Tighten `getEnchantPowerBonus` to `BlockGetter` (#3062)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.1.4-beta` Fix ECJ compile errors w/ Eclipse 2026-03 (#3060)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.1.3-beta` Add a JSON recipe modification event (#3053)
+ - `26.1.1.2-beta` [26.1] Fix crash when freezing after applying registry sync with entries unknown to the client (#3049)
+ - `26.1.1.1-beta` Add ModelDebugName argument to UnbakedStandaloneModel#bake (#3040)
+ - `26.1.1.0-beta` Update to 26.1.1
+ - `26.1.0.19-beta` Add target level to EntityTeleportEvent (#2942)
+   
+   This PR adds `EntityTeleportEvent#getTargetLevel()`, which allows consumers of the teleport event(s) to determine where the target(s) are being sent to.
+   
+   Closes #1526 
+ - `26.1.0.18-beta` feat: do not try to sync data attachments to vanilla clients (#2964)
+ - `26.1.0.17-beta` Add optional neoforge:seed_override field to dimension codec (#2977)
+ - `26.1.0.16-beta` Improve ModifyDefaultComponentsEvent component access (#3048)
+ - `26.1.0.15-beta` Generate and populate the json for drink_containing tags (#3044)
+ - `26.1.0.14-beta` [26.1] Clean up component modifier internals (#3043)
+ - `26.1.0.13-beta` fix(network): correctly assign client/server versions in negotiation mismatch error (#2965)
+ - `26.1.0.12-beta` Revert "Unhook mayFly field from controlling flight" (#3046)
+ - `26.1.0.11-beta` Unhook mayFly field from controlling flight (#3034)
+ - `26.1.0.10-beta` Expose applied default components through ModifyDefaultComponentsEvent (#3041)
+ - `26.1.0.9-beta` [ci skip] New Crowdin updates (#3025)
+ - `26.1.0.8-beta` Add missing `includeBoundingBox` call to Beardifier patch (#3031)
+ - `26.1.0.7-beta` [26.1] Fix visual item cloning bug (#3035)
+ - `26.1.0.6-beta` Update fancy_mod_loader_version to v11.0.5 (26.1.x) (#3032)
+   
+   Fix production detection
+ - `26.1.0.5-beta` Bump GradleUtils to 5.1.1 (#3029)
+ - `26.1.0.4-beta` [26.1] Re-enable changelog publishing (#3020)
+ - `26.1.0.3-beta` [26.1] Update FML to use correct GLFW init and window hints in ELS (#3023)
+ - `26.1.0.2-beta` Update mixin version (#3024)
+ - `26.1.0.1-beta` Fix 4 version components in CI
+ - `26.1.0.0-beta` Update release branch pattern to include '26.*'
