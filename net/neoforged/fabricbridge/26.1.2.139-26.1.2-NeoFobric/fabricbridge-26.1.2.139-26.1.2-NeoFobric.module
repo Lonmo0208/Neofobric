@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.2.139-26.1.2-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.139-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.139-26.1.2-NeoFobric.jar",
+          "size": 423381,
+          "sha512": "d1da878ca3b181940c3e696c258e69d23587928680a5ac806a7933918a1a8a881f730dbcefcdff7735e54883c53c2fe6e62adaa4d0b0bad7b07a061ce267f9a3",
+          "sha256": "d3bd33549b0953550e4b207c4ec4d28886992c89189d929086cfd6efefded0ab",
+          "sha1": "e2e0b0629702c3d7c4d4acaaa6e0b7392758ebd5",
+          "md5": "5bcc96f0c61b22c2347a0584269ee995"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.139-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.139-26.1.2-NeoFobric.jar",
+          "size": 423381,
+          "sha512": "d1da878ca3b181940c3e696c258e69d23587928680a5ac806a7933918a1a8a881f730dbcefcdff7735e54883c53c2fe6e62adaa4d0b0bad7b07a061ce267f9a3",
+          "sha256": "d3bd33549b0953550e4b207c4ec4d28886992c89189d929086cfd6efefded0ab",
+          "sha1": "e2e0b0629702c3d7c4d4acaaa6e0b7392758ebd5",
+          "md5": "5bcc96f0c61b22c2347a0584269ee995"
+        }
+      ]
+    }
+  ]
+}
