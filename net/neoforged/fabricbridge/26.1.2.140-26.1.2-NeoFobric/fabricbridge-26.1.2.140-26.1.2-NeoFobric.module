@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.2.140-26.1.2-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.140-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.140-26.1.2-NeoFobric.jar",
+          "size": 423512,
+          "sha512": "86eff5253fcca7bc7b89a9d7de7cda64096f9ef0dbf0d652ea267a7417e5849dc49be41f807307f039846a57c21c5677853d75905f836b753fb038aa5e4e8771",
+          "sha256": "3a2d5d327ae3efd448301209d2c468b5995d23565f2749a3856a15e234cf57cd",
+          "sha1": "77a2ed96d393dedfc8715894fe0694dbfd188443",
+          "md5": "f71114d3c6b57dd7583dbcd60bc85948"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.140-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.140-26.1.2-NeoFobric.jar",
+          "size": 423512,
+          "sha512": "86eff5253fcca7bc7b89a9d7de7cda64096f9ef0dbf0d652ea267a7417e5849dc49be41f807307f039846a57c21c5677853d75905f836b753fb038aa5e4e8771",
+          "sha256": "3a2d5d327ae3efd448301209d2c468b5995d23565f2749a3856a15e234cf57cd",
+          "sha1": "77a2ed96d393dedfc8715894fe0694dbfd188443",
+          "md5": "f71114d3c6b57dd7583dbcd60bc85948"
+        }
+      ]
+    }
+  ]
+}
