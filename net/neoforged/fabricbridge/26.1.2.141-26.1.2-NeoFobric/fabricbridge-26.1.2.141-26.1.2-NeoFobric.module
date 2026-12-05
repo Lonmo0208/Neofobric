@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.2.141-26.1.2-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.141-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.141-26.1.2-NeoFobric.jar",
+          "size": 444621,
+          "sha512": "88d7aacc6148c83b6541e3ff8163310b4c171229dde35ca918154f1395c9254c2de8fcd7694fb513e9ac3f1f13326f6e54c4edceb6aa05715bc8858232ef67ef",
+          "sha256": "9c1c07cb593e0342b4d273568548aa0cf0ebf42d2de33cff305c5be9c99da4e4",
+          "sha1": "78a54f32e6fa3a2ac9332d6027e72910f582c43b",
+          "md5": "29a958bae1243158f7a30415592ddc42"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.141-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.141-26.1.2-NeoFobric.jar",
+          "size": 444621,
+          "sha512": "88d7aacc6148c83b6541e3ff8163310b4c171229dde35ca918154f1395c9254c2de8fcd7694fb513e9ac3f1f13326f6e54c4edceb6aa05715bc8858232ef67ef",
+          "sha256": "9c1c07cb593e0342b4d273568548aa0cf0ebf42d2de33cff305c5be9c99da4e4",
+          "sha1": "78a54f32e6fa3a2ac9332d6027e72910f582c43b",
+          "md5": "29a958bae1243158f7a30415592ddc42"
+        }
+      ]
+    }
+  ]
+}
