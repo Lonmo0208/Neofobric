@@ -1,0 +1,688 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "neoforge",
+    "version": "26.3.0.125-26.3-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-sources.jar",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-sources.jar",
+          "size": 2182775,
+          "sha512": "39164b66d3c8f677bddb81336c2630a7da5f6be06227660b4a7084fd802473e5cc4a60f81a4ac79ed5876e3410e96f2a37eeac3e58a7e10356fd6e48785683ae",
+          "sha256": "e038c09437f572130088d02c1cce5f88f3dfa330321b944b346b0c9f8d7423cc",
+          "sha1": "78a7456f047be1cbe1834cc29e01fabf07e84816",
+          "md5": "3c9dccce39c017cb3282cd5e81342815"
+        }
+      ]
+    },
+    {
+      "name": "modDevBundle",
+      "attributes": {
+        "org.gradle.category": "data",
+        "org.gradle.dependency.bundling": "external"
+      },
+      "dependencies": [
+        {
+          "group": "net.neoforged",
+          "module": "neoform",
+          "version": {
+            "requires": "26.3-1"
+          },
+          "requestedCapabilities": [
+            {
+              "group": "net.neoforged",
+              "name": "neoform"
+            }
+          ],
+          "endorseStrictVersions": true
+        }
+      ],
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-userdev.jar",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-userdev.jar",
+          "size": 4090829,
+          "sha512": "87cfc3e3b7866e0147661f9db1b81bc886ea6d451a31b291bfc4addd4e279cd1639a4bbb94b0fc6479a0d839dc976e64d965ad4275e0d351271eb8869514c572",
+          "sha256": "2d66bd800516fe4a493b657affdfe7296326bfc02834ba218a2a1e022320c96a",
+          "sha1": "5ee530b23e0a08a89f94563f5d49d8e6b4ebc5db",
+          "md5": "2d289540f187cc679896367a9c6aa649"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-moddev-bundle",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "modDevConfig",
+      "attributes": {
+        "org.gradle.category": "data",
+        "org.gradle.dependency.bundling": "external"
+      },
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-moddev-config.json",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-moddev-config.json",
+          "size": 7199,
+          "sha512": "e39e53d8cebbd5056ed18f69e6a96c67062db872844d128b58070b3430025e1f79a4558d41e9ce4e8277fc4d544d6b83c973d259396ca3ca91b6eaf069a37a21",
+          "sha256": "1e48fd78638d9e48c2d4e837dd17dc2e55b2688011e406fc236cafb8eab78a1f",
+          "sha1": "651fc832f198a51bb512d57e044041880b39a29c",
+          "md5": "ff9c04bdf303839962207b0034775b40"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-moddev-config",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "installerJar",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "embedded",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-installer.jar",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-installer.jar",
+          "size": 14323934,
+          "sha512": "bd3548535093bcba56f61e9202173d3c78efdd089f289d4c7e6132c8bae892a9ee44aadc4a996a355eb2e17ca8b8c884a490ecea41409c9cecbd84ccd86fc1e2",
+          "sha256": "2b01b46e0ba704ba134b8fc93757064ba81d99b279e03b001568a4f734089847",
+          "sha1": "74a9d63c07f64b01161d66c18276d4c20e9afcd5",
+          "md5": "045129c23e1d314193c13c785d0f1640"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-installer",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "universalJar",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-universal.jar",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-universal.jar",
+          "size": 7288085,
+          "sha512": "1ade86576dc960c1584734e2ca4b5ae946d89240aa9bcd67832fcfa5146547ec0fb6f3e97389f6ff2ebd1f3d885d914e22376f0ce2ea1e36efaf955ff36275de",
+          "sha256": "be2fb30ddf96900a6f1bf4a5282dc46f12e8150c7e64003e0aabffc1784f9bb8",
+          "sha1": "e354094533ad696267086fc52d38487b6d4c48db",
+          "md5": "433c6cafadcc9cdec2c9e1188c85476f"
+        }
+      ]
+    },
+    {
+      "name": "modDevApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.ow2.asm",
+          "module": "asm",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-commons",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-tree",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-util",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-analysis",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "loader",
+          "version": {
+            "requires": "13.0.0"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            },
+            {
+              "group": "org.lwjgl",
+              "module": "lwjgl"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "earlydisplay",
+          "version": {
+            "requires": "13.0.0"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            },
+            {
+              "group": "org.lwjgl",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "accesstransformers",
+          "version": {
+            "requires": "11.0.2"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "bus",
+          "version": {
+            "requires": "8.0.5"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "mergetool",
+          "version": {
+            "requires": "2.0.7"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "mergetool",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "api"
+            }
+          }
+        },
+        {
+          "group": "com.electronwill.night-config",
+          "module": "core",
+          "version": {
+            "requires": "3.9.0"
+          }
+        },
+        {
+          "group": "com.electronwill.night-config",
+          "module": "toml",
+          "version": {
+            "requires": "3.9.0"
+          }
+        },
+        {
+          "group": "org.apache.maven",
+          "module": "maven-artifact",
+          "version": {
+            "requires": "3.10.0"
+          }
+        },
+        {
+          "group": "net.jodah",
+          "module": "typetools",
+          "version": {
+            "requires": "0.6.3"
+          }
+        },
+        {
+          "group": "net.minecrell",
+          "module": "terminalconsoleappender",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "sponge-mixin",
+          "version": {
+            "requires": "0.17.5+mixin.0.8.7"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "JarJarSelector",
+          "version": {
+            "requires": "0.5.3"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "JarJarMetadata",
+          "version": {
+            "requires": "0.5.3"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "fabricbridge",
+          "version": {
+            "requires": "26.3.0.125-26.3-NeoFobric"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "fabricbridge",
+          "version": {
+            "requires": "26.3.0.125-26.3-NeoFobric"
+          }
+        },
+        {
+          "group": "io.github.llamalad7",
+          "module": "mixinextras-neoforge",
+          "version": {
+            "requires": "0.5.5"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "neoform",
+          "version": {
+            "requires": "26.3-1"
+          },
+          "excludes": [
+            {
+              "group": "org.jspecify",
+              "module": "jspecify"
+            }
+          ],
+          "requestedCapabilities": [
+            {
+              "group": "net.neoforged",
+              "name": "neoform-dependencies"
+            }
+          ],
+          "endorseStrictVersions": true
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-dependencies",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "modDevRuntimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.ow2.asm",
+          "module": "asm",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-commons",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-tree",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-util",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "org.ow2.asm",
+          "module": "asm-analysis",
+          "version": {
+            "strictly": "9.11",
+            "requires": "9.11"
+          }
+        },
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "loader",
+          "version": {
+            "requires": "13.0.0"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            },
+            {
+              "group": "org.lwjgl",
+              "module": "lwjgl"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "earlydisplay",
+          "version": {
+            "requires": "13.0.0"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            },
+            {
+              "group": "org.lwjgl",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "accesstransformers",
+          "version": {
+            "requires": "11.0.2"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "bus",
+          "version": {
+            "requires": "8.0.5"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "mergetool",
+          "version": {
+            "requires": "2.0.7"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "mergetool",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "api"
+            }
+          }
+        },
+        {
+          "group": "com.electronwill.night-config",
+          "module": "core",
+          "version": {
+            "requires": "3.9.0"
+          }
+        },
+        {
+          "group": "com.electronwill.night-config",
+          "module": "toml",
+          "version": {
+            "requires": "3.9.0"
+          }
+        },
+        {
+          "group": "org.apache.maven",
+          "module": "maven-artifact",
+          "version": {
+            "requires": "3.10.0"
+          }
+        },
+        {
+          "group": "net.jodah",
+          "module": "typetools",
+          "version": {
+            "requires": "0.6.3"
+          }
+        },
+        {
+          "group": "net.minecrell",
+          "module": "terminalconsoleappender",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "sponge-mixin",
+          "version": {
+            "requires": "0.17.5+mixin.0.8.7"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "JarJarSelector",
+          "version": {
+            "requires": "0.5.3"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "JarJarMetadata",
+          "version": {
+            "requires": "0.5.3"
+          },
+          "excludes": [
+            {
+              "group": "org.slf4j",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.neoforged",
+          "module": "fabricbridge",
+          "version": {
+            "requires": "26.3.0.125-26.3-NeoFobric"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "fabricbridge",
+          "version": {
+            "requires": "26.3.0.125-26.3-NeoFobric"
+          }
+        },
+        {
+          "group": "net.neoforged",
+          "module": "neoform",
+          "version": {
+            "requires": "26.3-1"
+          },
+          "excludes": [
+            {
+              "group": "org.jspecify",
+              "module": "jspecify"
+            }
+          ],
+          "requestedCapabilities": [
+            {
+              "group": "net.neoforged",
+              "name": "neoform-dependencies"
+            }
+          ],
+          "endorseStrictVersions": true
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-dependencies",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "modDevModulePath",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external"
+      },
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-moddev-module-path",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "modDevTestFixtures",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "junit-fml",
+          "version": {
+            "requires": "13.0.0"
+          },
+          "endorseStrictVersions": true
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "net.neoforged",
+          "name": "neoforge-moddev-test-fixtures",
+          "version": "26.3.0.125-26.3-NeoFobric"
+        }
+      ]
+    },
+    {
+      "name": "changelog",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.docstype": "changelog"
+      },
+      "files": [
+        {
+          "name": "neoforge-26.3.0.125-26.3-NeoFobric-changelog.txt",
+          "url": "neoforge-26.3.0.125-26.3-NeoFobric-changelog.txt",
+          "size": 172815,
+          "sha512": "bd929b57b5231bd17059aab511e68a64474a38cae182ed678a421e13a45cc9c77e08ec14b8e9548809c418d2f2f9081cbf85a5554d445cb744e29052f660b1ef",
+          "sha256": "fe4af6f8339a05f36b6091e3cc7093b546bdf4848bf09b91a7b70d4edcb48bd8",
+          "sha1": "5a10e2ebe914c8282c0b3b0fc5dabbb25ba5c213",
+          "md5": "18905a65cea3b851e08ad644e8df1d69"
+        }
+      ]
+    }
+  ]
+}
