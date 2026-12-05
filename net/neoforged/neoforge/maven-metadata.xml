@@ -3,11 +3,11 @@
   <groupId>net.neoforged</groupId>
   <artifactId>neoforge</artifactId>
   <versioning>
-    <latest>26.1.2.140-26.1.2-NeoFobric</latest>
-    <release>26.1.2.140-26.1.2-NeoFobric</release>
+    <latest>26.3.0.124-26.3-NeoFobric</latest>
+    <release>26.3.0.124-26.3-NeoFobric</release>
     <versions>
-      <version>26.1.2.140-26.1.2-NeoFobric</version>
+      <version>26.3.0.124-26.3-NeoFobric</version>
     </versions>
-    <lastUpdated>20261203045256</lastUpdated>
+    <lastUpdated>20261205003654</lastUpdated>
   </versioning>
 </metadata>
