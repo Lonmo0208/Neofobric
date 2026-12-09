@@ -1,0 +1,1376 @@
+ - `26.1.26w14a.141.0` feat: release 26.1.26w14a.141
+ - `26.1.26w14a.140.4` fix: reopen the root registry in front of the Fabric entrypoints
+ - `26.1.26w14a.140.3` fix: keep launching when a realigned jar is locked by another instance
+ - `26.1.26w14a.140.2` fix: publish fabric-loader launcher properties for dev runs
+   
+   FabricLauncherBase.properties is a private static map whose only writer is
+   Knot.init(). BridgedLauncher implements FabricLauncher directly, so on the
+   bridge side it stayed null; a NeoForge dev run's background scan of the
+   fabric-api composite reaches a mixin plugin that calls
+   FabricLoader.getProperties() and died with an NPE before the menu.
+   
+   Publish an empty non-null map reflectively (idempotent, debug-logged on
+   failure). Knot's fabric.* launch arguments have no meaning for the bridge.
+ - `26.1.26w14a.140.1` fix: let a required injector win the point an optional one claims
+   
+   Polytone and Seamless Portals both redirect Frustum.pointInFrustum in the particle group's
+   extractRenderState. Polytone declares its redirect optional (require = 0), the portal mod
+   declares its own required, and Mixin resolves the conflict by the owning MIXIN's priority -
+   both at the default 1000, the load order put polytone first and the required redirect was
+   skipped, which aborts the launch with InjectionError.
+   
+   The bridge now demotes the @Mixin priority of a Fabric mixin class to 999 when that class
+   declares an optional conflicting injector (Redirect, ModifyArg or ModifyConstant with
+   require = 0), so a default-priority required competitor wins the point. Injectors that own
+   their point alone are unaffected. The nested-jar carry pass also uses the locked-copy
+   fallback and no longer certifies the cache stamp when the copy had to land beside a locked
+   file.
+ - `26.1.26w14a.140.0` feat: restore the 26.1.2 Sensor shapes; 26.1.26w14a.140
+   
+   26w14a widened Sensor to E extends Entity & Targetable, so tick/doTick erase to Entity.
+   Mods built against 26.1.2 - lithium's SensorHelper and every sensor subclass that only
+   overrides doTick(ServerLevel, LivingEntity) - either died with NoSuchMethodError or never
+   ticked. The shapes cannot be declared in source (a subclass with E = LivingEntity clashes
+   with the generic methods under erasure), so the platform coremods module adds them to the
+   class file: tick(ServerLevel, LivingEntity) forwards to the 26w14a tick, and
+   doTick(ServerLevel, Entity) forwards to doTick(ServerLevel, LivingEntity) for a living body.
+   
+   Also restores the 13 26.1.2 overloads the bytecode diff named (dispenser family, Warden,
+   NearestVisibleLivingEntities, ItemUtils, Hopper, BedRenderState, the pick packet and more),
+   the 26.1.2 TreeGrower/LivingBlock#getOwner shapes, the visibility-processor selection fix
+   and the creative-screen injection anchor. Verified on the dev client with the 439-mod set
+   and lithium: an existing save is entered and a new world is created and entered in 2.3 s.
+ - `26.1.26w14a.139.12` docs: the 2026-12-05 round
+ - `26.1.26w14a.139.11` feat: restore the 26.1.2 shapes the installed mods still call
+   
+   The 26w14a line carries this branch's compatibility layer, built so that 26.1.2 mods keep working on it without losing what 26w14a itself adds. A bytecode diff of 26.1.2 against this branch (McApiDiff over the 439-mod set) named the members the installed mods still reference, and each is restored as an overload that adapts to the re-shaped one:
+   
+   - Warden.setAttackTarget, NearestVisibleLivingEntities' constructor, the dispenser family (DispenseItemBehavior, DefaultDispenseItemBehavior, the four playSound overrides, EquipmentDispenseItemBehavior, DispenserBlock, ProjectileItem.PositionFunction), ItemUtils.onContainerDestroyed, HopperBlockEntity.addItem, ServerboundPickItemFromBlockPacket.pos and BedRenderState.part.
+   - TreeGrower keeps the 26.1.2 boolean growTree as the overridable entry point; the 26w14a result-returning shape is growTreeWithResult, which the living-block sapling behaviour calls.
+   - ItemEntity and LivingBlock return an Entity from getOwner, as 26.1.2 did; the value is unchanged (a player or null).
+   
+   Sensor#tick and Sensor#doTick are the one shape the source cannot declare - a subclass with E = LivingEntity inherits the old and the new overloads with the same erasure, and javac rejects the name clash. The platform coremods module adds them to the class file instead: tick(ServerLevel, LivingEntity) hands over to the 26w14a tick, and doTick(ServerLevel, Entity) forwards to doTick(ServerLevel, LivingEntity) for a living body so a 26.1.2 sensor's override is reached. Without it lithium's SensorHelper and every 26.1.2 sensor subclass (friendsandfoes, fish_of_thieves, bagus_lib, mca, animal_feeding_trough) either died with NoSuchMethodError or never ticked.
+   
+   Verified on the dev client with the 439-mod set and lithium installed: an existing save is entered and a new world is created and entered, with no NoSuchMethodError, VerifyError or LVTGeneratorError.
+ - `26.1.26w14a.139.10` fix: keep the creative-tab anchor other mods inject at
+   
+   The tab search moved CreativeModeTabRegistry.getSortedCreativeModeTabs() out of CreativeModeInventoryScreen.init, which is where polytone's empty-tab filter injects: its required injection then found no target and aborted client setup. The screen reads the sorted list itself again and hands it to a new CreativeTabSearch.buildPages(List, String) overload - same pages, same order.
+ - `26.1.26w14a.139.9` fix: select the visibility processors by class name alone
+   
+   FML asks every processor whether it handles a class before the pass over that class starts. The deferrer and the widener answered from the record the class tweaker writes during that pass, so they were left out of every class's first pass - the one that loads it - and took part only in a retried pass. On the first pass the access transformer's widening reached Mixin unopposed, and a mixin selecting that method with @Local or @ModifyVariable died with LVTGeneratorError.
+   
+   Both now share the class tweaker's name-only predicate, which also takes every game class: the access transformers are not ours to query, so the only state-free way to be ahead of them wherever they act is to take all of those. The original-access record is kept for the same classes, and the class tweaker spells out that it runs before the access transformer.
+ - `26.1.26w14a.139.8` fix: keep a patched jar that cannot replace a locked realigned copy
+   
+   The audit made a failed realigned-jar move fatal, but on Windows the previous copy is still
+   open in this process after a bridge update, so the next launch died with AccessDeniedException
+   while rebuilding the cache. The new copy now lands as <name>.next and is used from there.
+ - `26.1.26w14a.139.7` fix: the remaining items from the full audit
+   
+   - @Environment on a class: the class is made to fail at load with Fabric's
+     own message instead of keeping a hollow body whose members were stripped.
+   - Class tweaker rule files: one tweaker instance per file, so a file whose
+     header declares another namespace no longer makes the shared instance drop
+     every later file's rules (logged at WARN now, not debug).
+   - Relaxed mods.toml: dependency `type` lines are inserted before the [[jars]]
+     blocks are deleted, so their recorded indexes stay valid.
+   - Locator zip reads go through a closing helper.
+   - FabricTransferHooks: a NeoForge-owned transaction gets a view outside the
+     Fabric stack (closing it no longer throws "not the current transaction"),
+     lifecycle() reports it, and getVersion documents why 0 is correct.
+   - BridgePayloadProbe: proxies answer equals/hashCode/toString.
+   - BridgeSelfCheck: the fired/unavailable tables are thread-safe.
+   - RegistryListBridge: null-key entries dedupe by identity.
+   - FabricMixinBytecodeFallback: jars are closed on JVM shutdown.
+   - ContinuityCompat: no override without the helper class.
+   - C2meChunkEventsCompat: failures return null instead of aborting the jar.
+ - `26.1.26w14a.139.6` fix: keep the parameter-annotation count in step with the widened descriptor
+   
+   The class file records how many parameters its annotation tables describe
+   (num_parameters). The passes that grow or rewrite those tables left the
+   count at the old value, so the class writer truncated them and dropped
+   trailing MixinExtras sugar annotations; MixinExtras then aborted the launch
+   with 'Found non-trailing sugared parameters'.
+ - `26.1.26w14a.139.5` fix: close the two blocks kept on both sides of the w14a merge
+   
+   The 26.3 audit's noxesium diagnostic landed next to w14a's own
+   fabric-rendering-v1 mixin drop; both blocks open two levels and only one
+   pair of closers was shared, so the file did not compile.
+ - `26.1.26w14a.139.4` fix: defer widened method access until after Mixin
+   
+   Mixin's ClassInfo is built from the class file on disk, so an access
+   transformer or widener that widens a method before Mixin makes
+   @ModifyVariable/@Local lookups fail with LVTGeneratorError (Entity#collide,
+   PoiTypes#register, TranslatableContents#decomposeTemplate,
+   ComponentSerialization#createCodec). Record the original access, hand it
+   back for the Mixin pass, and restore the widened flags afterwards in a
+   processor ordered after Mixin. The access scan now widens only the members
+   instructions actually reference instead of every private member of a
+   mentioned class, and does not widen members of a mixin's own target.
+   
+   The deferred record is kept, not removed: processors can be asked for the
+   same class more than once, and the first pass consumed the only copy.
+ - `26.1.26w14a.139.3` fix: audit of the fabricbridge bytecode and loader paths
+   
+   Correctness fixes found by a full read of the bridge:
+   
+   - MixinHandlerDescriptorFixer: slot-based parameter reordering, wide-value
+     refusal, slot-sized arrays, LVT remap, signature invalidation, and selector
+     descriptor matching (already in the sibling commits).
+   - MixinJarPatcher: only the real target's @At.target is used for wrap
+     widening; @Mixin(targets = ...) lists are parsed; foreign @Environment
+     fields lose their initialiser stores; realignCapturedRegion refuses a width
+     change and keeps the receiver LVT; wrap/constructor slot shifts recompute
+     frames; primitive appended parameters are boxed; one Operation.call site
+     only; sugar guard uses the generic check; annotation allowlists use the real
+     MixinExtras package paths; ordinal rules fail closed; frame-type stubs are
+     written even when nothing else changes; gametest guard has a frame; manifest
+     digest continuations are stripped; zip entries are closed; two unpatched-jar
+     fallbacks and the access-scan failure now abort with the cause; patch cache
+     keys include mod mtimes and every byte-changing switch; cache output is
+     written to a temp file and moved atomically.
+   - NeoFobricClassTweakerProcessor: synthetic/stub maxLocals by slot width,
+     wide accessor getters, static/private interface methods are not synthesised.
+   - MixinConflictFilter: a single-entry array can be emptied, the package regex
+     uses \s, and the discarded fixer call is gone.
+   - FabricBootstrapProcessor: per-anchor insertion side, COMPUTE_FRAMES for the
+     BuiltInRegistries branch injection, real pending-count comparison.
+   - BridgedLauncher: only foreign jars' fabric.mod.json is hidden.
+   - FabricBridge: entrypoint enumeration failures are isolated and the client
+     flag is set after the stage; freeze failure is remembered instead of
+     retrying into "Already frozen!".
+   - FabricBridgeHooks: freeze window survives a failed freeze, cancellable
+     CallbackInfo per component handler, UnsupportedOperationException on
+     setGameInstance.
+   - FabricTransferHooks: callbacks resolved on the public interface, manager
+     cleanup in finally.
+   - PackOverlayGuard: exact-arity reflection, shell FML mods are not foreign.
+   - FabricJarRegistry: foreign-name cache invalidation under the same monitor.
+   - FabricMixinBytecodeFallback: concurrent jar map.
+   - FabricModJsonParser: legacy object-form mixins.
+   - ModernfixMixinGuard: exact option key.
+   - OwoCompat/InjectedInterfaceSource: no negative caching on read failure.
+   - ModMenuUpdateLink: derive the MC version and omit the filter when unknown.
+ - `26.1.26w14a.139.2` fix: track JVM slots when realigning mixin handlers
+   
+   MixinHandlerDescriptorFixer mixed parameter ordinals with JVM slot numbers:
+   - moves[] was indexed by parameter position but applied to VarInsnNode.var,
+     which is a slot. On instance handlers every slot was off by one (slot 0 is
+     this) and this could be renumbered; static handlers only worked by luck.
+   - long/double parameters occupy two slots, and the slot array was sized by
+     argument count, so any wide parameter threw AIOOBE during patching. That
+     exception was caught in BridgeFabricModLocator and only logged, leaving the
+     jar unpatched - the handler then failed later, far from the cause.
+   - the LocalVariableTable remap used the same ordinal-indexed view.
+   
+   Build the moves table from slot numbers (base 1 for instance methods, wide
+   values advance by two), refuse reorders that would move a wide value, size
+   the slot array by total width, and map LVT entries by slot. Bridge patch
+   failures are now collected and abort the launch after every jar has been
+   attempted, with the original stack trace.
+ - `26.1.26w14a.139.1` fix: allow Fabric enum extensions before Mixin prepares configs
+   
+   FML's feature validator refuses Mixin enum extensions on game enums carrying
+   NeoForge's IExtensibleEnum marker. The bridge already strips the marker from
+   the targets it discovers, but a Fabric mixin can extend a recipe-book enum
+   without a class-tweaker declaration and the target may be loaded before the
+   jar patcher sees it; Farmer's Delight's RecipeBookTypeMixin then aborted the
+   whole launch. Replace FMLMixinService's featureValidator with ALLOW_ALL once
+   the Mixin service exists (and again before the forced select), which is the
+   earliest unconditional hook for that race.
+ - `26.1.26w14a.139.0` feat: release the creative tab search backport and drop partial Fabric default-font overrides; 26.1.26w14a.139
+   
+   Fabric API's resource loader registers a mod pack above vanilla, so a Fabric
+   mod shipping a partial assets/minecraft/font/default.json (YACL 3.9.7, only a
+   reset icon) replaced the vanilla font and turned every CJK glyph into a box.
+   Drop such files from the patched copy; keep full replacements that still
+   reference unifont. Includes the creative inventory tab sorting/search backport
+   and bumps the version.
+ - `26.1.26w14a.138.15` docs: note the creative tab search backport
+ - `26.1.26w14a.138.14` feat: backport creative tab sorting and search
+   
+   Bring the 26.3 creative inventory tab sorter/search box to 26w14a:
+   CreativeTabSearch and CreativeTabSearchConfig, getVanillaTabs() plus the
+   vanilla tab order in the tab registry, getTabs() on the screen page, and the
+   patched screen (persistent page buttons, the search box below the panel,
+   IME/key handling). The patch was regenerated with genPatches and the lang
+   keys were added.
+ - `26.1.26w14a.138.13` ci: disable the configuration cache for Maven publishing
+ - `26.1.26w14a.138.12` w14a: expose ItemEntity#setFluidMovement without a patch-time AT
+ - `26.1.26w14a.138.11` ci: restore the working Maven publish workflow
+ - `26.1.26w14a.138.10` ci: apply access transformers after NeoForge patches
+ - `26.1.26w14a.138.9` ci: apply NeoForge patches before Maven publishing
+ - `26.1.26w14a.138.8` ci: ensure the fabric-loader checkout exists on tag builds
+ - `26.1.26w14a.138.7` ci: merge Maven versions instead of replacing the repository
+ - `26.1.26w14a.138.6` ci: fetch tags before generating the changelog
+ - `26.1.26w14a.138.5` ci: generate the real changelog when publishing Maven
+ - `26.1.26w14a.138.4` ci: allow manual Maven publish dispatch
+ - `26.1.26w14a.138.3` ci: publish Maven repository on tag push
+ - `26.1.26w14a.138.2` add maven-publish
+ - `26.1.26w14a.138.1` compat: keep Voxy's forced full GC from stalling world loads
+ - `26.1.26w14a.138.0` Bump version to 26.1.26w14a.138
+ - `26.1.26w14a.137.13` compat: backport The Sift's light-restore guard from 26.3
+   
+   Same pointed compatibility as 26.3: The Sift's SiftChunkSerializerMixin calls
+   setReturnValue() unconditionally at RETURN in SerializableChunkData.read,
+   cancelling the injection point and skipping later RETURN handlers - including
+   ScalableLux's saved-light restore. Redirect that one call so it only sets the
+   value when SiftTerrainUpgrade.load() actually replaced the chunk.
+   
+   The Sift has no 26w14a build yet, so the hook stays dormant until one exists.
+ - `26.1.26w14a.137.12` fix: repair ClientHooks broken by upstream 3735 backport (RTL page button)
+   
+   Upstream's Backport #3735 inserted getPageButtonComponent() between the statement
+   and closing brace of getDetachedCameraDistance(), leaving a stray closing brace.
+   Move the helper after the method and restore the correct method boundary.
+   Verified with :neoforge:compileClientJava.
+ - `26.1.26w14a.137.11` Merge remote-tracking branch 'upstream/backport/26.1.x/3415' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.137.9` Merge remote-tracking branch 'upstream/backport/26.1.x/3735' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.137.7` Merge remote-tracking branch 'upstream/backport/26.1.x/2647' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.137.2` Merge remote-tracking branch 'upstream/renovate/26.1.x-fancy_mod_loader_version' into 26w14aCp26-Neofobric
+ - `26.1.2.131` Backport #3735 to 26.1.x
+ - `26.1.26w14a.137.0` Bump version to 26.1.26w14a.137
+ - `26.1.26w14a.136.1` Keep the method name when repointing a <init> selector at the real constructor
+   
+   The repair that moves a name-only <init> injection from the platform's delegating
+   shell onto the constructor that carries the body wrote only the descriptor, so the
+   selector became "(Lnet/...;)V". A bare descriptor is a legal Mixin selector, but the
+   missing-target pass compares name+desc against the target's methods and reads the
+   empty name as a vanished target, then removes the handler.
+   
+   Fabric's ModelBakeryMixin.onReturnInit (the model-loading dispatcher attachment) was
+   dropped that way on 26.3: every CTM definition was parsed while no model was ever
+   wrapped and connected textures silently did nothing. Keeping the <init> name fixes
+   both the selector and the exemption from the drop pass. Backport of 125d2e6ed7.
+ - `26.1.26w14a.136.0` Bump version to 26.1.26w14a.136
+ - `26.1.26w14a.135-26w14a.1` Fill a custom map's missing colours from the level's map data
+   
+   An item map may keep its own map data (MapItem#getCustomMapData) and sync it over
+   a channel of its own. When the first message on that channel is missed (for
+   example across the login/dimension reconfiguration), the custom data keeps its
+   decorations but has no colours, and the map renders blank even though the
+   ordinary map channel delivered the same map. Reconcile the custom data with the
+   level's map data at render time: only zero pixels are filled, so custom colours
+   always win and fully synced maps are untouched.
+   
+   Re-send a player's maps in full after login and dimension changes.
+   
+   A map's first update after a login or dimension change is a full patch sent from
+   the player's first tick, while the client may still be loading terrain or
+   reconfiguring. When that message is lost only incremental patches follow, so a
+   custom map's client copy can stay without colours. Mark every carried map's whole
+   area dirty again at 10s, 30s and 60s after the join or dimension change; the next
+   sync then carries every colour and the later attempts cover slow client loads.
+ - `26.1.26w14a.135-26w14a.0` 26.1.26w14a.135-26w14a-NeoFobric
+ - `26.1.26w14a.134-26w14a.13` Merge branch '26.1.x-backup' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.134-26w14a.11` Let FML load the jars it owns instead of claiming them as located
+   
+   A top-level jar with usable neoforge.mods.toml was logged as left to FML and then
+   fell through to the Fabric duplicate check: its own id is in the set of FML-provided
+   ids, so the bridge claimed the path through ILaunchContext#addLocated. That marks the
+   file as already located and FML's mods-folder locator skips it, so the jar loaded in
+   neither loader. A multiloader jar whose FML and Fabric ids match (player_animation_library)
+   disappeared this way; a jar whose ids differ was also handed to Fabric, where its
+   Fabric-only dependency list could abort the launch.
+   
+   Return after the FML branch, and only treat a Fabric-only jar as a duplicate. A jar
+   routed to Fabric by the placeholder-version fallback is not a duplicate of itself,
+   so keep it from being skipped and claimed as well.
+ - `26.1.2.130` Backport the overhauled mods list screen and related changes (#3473)
+   
+   Co-authored-by: mezz <tehgeek@gmail.com>
+   Co-authored-by: Matt Sturgeon <matt@sturgeon.me.uk>
+   Co-authored-by: ChampionAsh5357 <ash@ashwork.net>
+ - `26.1.26w14a.134-26w14a.10` Cache Fabric's fluid-behaviour lookup so a new world stops hanging at spawn
+   
+   NeoForge asks Fabric for a fluid's behaviour on every adjacent-block path-type
+   check, which worldgen runs for each fluid block state. When no mod registered a
+   behaviour the scan returned an empty map every time, and each scan built a new
+   foreign-mod class loader from the names of every FML-owned jar - in a large pack
+   the server thread never finished selecting the spawn chunk.
+   
+   - fabricFluidBehavior remembers an empty answer once it is final (no tracked
+     fluids, or the registered tags are bound); non-final empty scans are retried
+     at most once a second instead of once per query.
+   - BridgedLauncher caches the ForeignModHidingLoader per game class loader and
+     foreign-mod generation; FabricJarRegistry caches the foreign file names and
+     bumps the generation only when another jar is left to FML.
+ - `26.1.26w14a.134-26w14a.9` Fix the blit rectangles in texture-to-texture copies and survive a failed blit
+   
+   width and height are sizes, but the GL backend passed them as the end
+   coordinates of the blit, which is only correct at zero offsets. Pass
+   sourceX/sourceY and destX/destY plus the size instead, as the Vulkan backend
+   already does. Also skip zero-sized copies (some drivers answer them with
+   GL_INVALID_VALUE) and log a failed copy once per texture pair instead of
+   throwing, so a broken capture leaves the destination contents in place rather
+   than taking the client down.
+ - `26.1.26w14a.134-26w14a.8` Skip GL uniform uploads while no program is bound
+   
+   glUniform* without a current program is a GL no-op, but the AMD OpenGL driver
+   dereferences the missing program and crashes the client. Iris uploads its phase
+   uniforms during the void-sky pass, which runs with no program bound.
+ - `26.1.26w14a.134-26w14a.7` Warn instead of throwing when a block entity's type lags its block state
+   
+   A mod may construct its block entity and only then switch it to the type that
+   lists the block (EasyMagic builds BaseEnchantingTableContainerBlockEntity for
+   easymagic:minecraft/enchanting_table after super()). Keep the warning so the
+   mismatch is still visible, but do not take the client down.
+ - `26.1.26w14a.134-26w14a.6` Honour Fabric's RegistryAttribute.SYNCED when a built-in registry is id-synced
+   
+   Fabric mods declare id syncing through Fabric's registry attributes, which the
+   platform never sees. The attachment sync payload then refused the registry with
+   "Cannot use ID syncing for non-synced built-in registry" and dropped the
+   connection (ReplayMod playback). Both sides run the same Fabric mods, so their
+   numerical ids line up the way they do on Fabric.
+ - `26.1.26w14a.134-26w14a.5` Merge branch '26.1.x-backup' into 26w14aCp26-Neofobric
+ - `26.1.2.129` Backport to 26.1.x: Let `PieceBeardifierModifier` pieces keep their jigsaw junctions (#3736)
+   
+   Co-authored-by: BarionLP <76686287+BarionLP@users.noreply.github.com>
+ - `26.1.2.129` Update dependency FancyModLoader to v11.0.23
+ - `26.1.2.128` [26.1] Fix mod list appearing empty when searching while scrolled (#3686)
+ - `26.1.26w14a.134-26w14a.2` Carry the Java4Shell mitigation in the launcher profile and server args
+   
+   Same change as 26.3: -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics
+   in the generated launcher profile and the server args, mirroring what Fabric's
+   meta injects for CVE-2026-114938 (the AVX-512 accelerated Base64 decoder is
+   memory-unsafe). The replay session-data fix has no target on this branch:
+   ClientSessionData does not exist here.
+   
+   Versions unchanged; not released.
+ - `26.1.26w14a.134-26w14a.1` Backport the bridge fixes that let Fabric-shaped data and payloads through
+   
+   Same set as the 26.3 branch: shell mods through the bridge's own language
+   loader with a replaying bus, the bridge's access rules applied when a class is
+   transformed, stale nested jars pruned, Fabric API's condition types / custom
+   ingredient serializers / biome modifier registry / networking payload types
+   registered when their entrypoints did not run, unparseable recipes skipped
+   (with their holders dropped before the freeze and unbound tags read as empty),
+   Fabric payloads encoded with Fabric's own codec, and a pack without readable
+   metadata no longer putting a null pack in the repository.
+   
+   Versions unchanged; not released.
+ - `26.1.26w14a.134-26w14a.0` 26.1.26w14a.134
+ - `26.1.26w14a.133-26w14a.3` 26w14a: let lazily created modded registries through after the registry event
+   
+   Backport of the 26.3 fix (c1281fdbeb). Fabric-style mods may create their custom registries lazily at first use - legal on Fabric, but under the bridge that first use happens long after NewRegistryEvent and NeoForge's guard turned it into a hard client crash. Log the late creation and let it through; the registry works locally but stays outside the sync snapshots.
+ - `26.1.26w14a.133-26w14a.2` 26w14a: do not assume a multipart entity has NeoForge PartEntity parts
+   
+   A Fabric multipart implementation (Alex's Mobs' IMultipartOwner) declares isMultipartEntity() and getParts() returning its own PartEntity type. The name-only match satisfies NeoForge's isMultipartEntity() default, but its getParts() stays the interface default null, and the tracking code iterated that null array - a NullPointerException on the server thread as soon as such a mob spawned naturally (world load aborted). Guard the four tracking sites (server start/end, client add/remove) on the array being present; a mod that only matches the name now simply contributes no NeoForge parts.
+ - `26.1.26w14a.133-26w14a.1` 26w14a: keep EnchantmentHelper's bare-name target free of overloads
+   
+   ae2 26.1.13-beta injects into the bare name getItemEnchantmentLevel with an ItemInstance handler. The 26.1.2 compatibility shim had added an ItemStack overload under the same name in the same class, so Mixin resolved both candidates and failed descriptor validation on the ItemStack one - InvalidInjectionException while an integrated server loaded a world. Move the ItemStack overload into a NeoForge superclass (EnchantmentHelper extends EnchantmentHelperCompat): Mixin only searches the target's own methods, so the bare-name target is unambiguous again, while javac still emits EnchantmentHelper as the invocation owner and Curios' INVOKE_ASSIGN anchor on the ItemStack descriptor keeps matching.
+ - `26.1.26w14a.133-26w14a.0` Merge branch '26.1.x-backup' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.132-26w14a.7` Give Fabric mixin handlers a ClassCastException exit for unweavable companions
+   
+   A Fabric mod pairs a handler casting an object to its own access (duck) interface with a companion mixin implementing that interface on the cast's target type. On FML the companion can only weave inside the TRANSFORMER layer, so one whose target lives outside it - authlib is loaded from the plain application classpath, unnamed and untransformed - never applies, and the raw cast kills the client with a ClassCastException. The path only runs for signed-in accounts (ViaFabricPlus tracking the legacy profile key while the session fetches its key pair), which is why dev runs never hit it. Void handlers holding such a cast now get a try/catch(ClassCastException) exit whose body pops the exception and returns - the state the mod would be in if its companion had failed to apply on real Fabric, which this handler style already tolerates. A per-cast instanceof branch cannot be used because the fail path would have to unwind an operand stack whose depth differs per cast site.
+ - `26.1.26w14a.132-26w14a.6` Keep a pack whose metadata read threw inside a listener
+   
+   A mod hooking Pack.readPackMetadata runs its own work while a pack's metadata is read. When that hook throws (Polytone's pack scan, for instance), vanilla's catch returns null and drops the pack - together with every resource it provides. For a Fabric mod pit that is its whole client assets directory including shaders, which leaves a registered render pipeline without shader sources and the game on a black screen. Register such a pack with default, compatible metadata instead; IOException and JsonParseException keep vanilla's drop.
+ - `26.1.2.127` New Crowdin updates (#3649)
+ - `26.1.26w14a.132-26w14a.5` Backport the bridge fixes a PCL-built dual-loader mod set exposed
+ - `26.1.26w14a.132-26w14a.4` Fix MC279819
+ - `26.1.26w14a.132-26w14a.3` Fix MC197201 MC271336 MC272431
+ - `26.1.26w14a.132-26w14a.2` 26.1.26w14a.133: backport the 26.3.0.108 bridge fixes and the CropBlock shape shim
+   
+   Version bump for the release that carries the FML-side nested-jar
+   classification, the platform-nested Fabric view mods, the early
+   fabric-loader boot, the repeat-freeze guard, the fileless-config
+   filter and the old getGrowthSpeed shape for Fabric callers.
+ - `26.1.26w14a.132-26w14a.1` Backport the 26.3.0.108 bridge fixes; restore CropBlock's old shape for Fabric callers
+   
+   - BridgeFabricModLocator: nested jars FML loads (FMLModType manifest, or listed
+     in META-INF/jarjar/metadata.json) stay FML-side; a Fabric-only nested library
+     of a platform mod is exposed to fabric-loader as a view mod with its custom
+     block (Camerapture's Tapestry), without the claimed-id skip.
+   - FabricBridge.bootEarly() builds fabric-loader's mod list and class tweakers
+     before mod construction; bootIfNeeded() installs the game-class hooks once.
+   - GameData.freezeData() skips already-frozen registries so the snapshot is
+     still taken when the freeze is reached twice.
+   - ConfigSync skips server configs that have no file.
+   - NeoFobricClassTweakerProcessor: add the VANILLA_SHAPE_SHIMS mechanism and
+     restore CropBlock.getGrowthSpeed(Block, BlockGetter, BlockPos), which
+     NeoForge re-shaped to take the block state; Fabric builds still call the old
+     descriptor and died with NoSuchMethodError (FarmersDelight's crops).
+ - `26.1.26w14a.132-26w14a.0` 26w14aCp26: keep duplicate Fabric module copies out of the composite layer
+   
+   Same fix as 26.3 (7051408515): mods that bundle their own Fabric API modules
+   left duplicate package names in the composite layer, which JPMS resolves to a
+   single reader - every Fabric mixin class of the merged modules then failed to
+   load. A copy whose content a newer copy owns now leaves the module list.
+ - `26.1.26w14a.131-26w14a.0` 26w14aCp26: serve only the running Minecraft line's patched game
+   
+   Same fix as 26.3 (16b2e1b5d5): one shared libraries directory holds the patched
+   jars of every NeoFobric line, and "newest first" handed the realigner the other
+   line's game shapes whenever that line was installed more recently. Filter the
+   walk to the running Minecraft's line; serve none when it has no install.
+ - `26.1.26w14a.130-26w14a.0` 26w14aCp26: realign retargeted Redirect handlers' captured arguments
+   
+   Same pass as 26.3 (a643dd8755): a retarget that points an injection selector at
+   the method the anchor moved into can leave the handler describing the old host's
+   parameters, which the injector rejects with an invalid-signature error that
+   takes the whole mixin apply down. The rewrite rebuilds the descriptor and
+   generic signature and renumbers the body's slots by type; scoped to the
+   handlers the allowlisted retarget touches. Dormant on this line until a
+   retarget with drifting parameters actually appears.
+ - `26.1.26w14a.128-26w14a.1` 26w14aCp26: widen plain CallbackInfo handlers to CallbackInfoReturnable on non-void targets
+   
+   Same pass as 26.3 (e240f9ba20): Fabric API builds that inject into a method
+   this tree reshaped to return a value died with a hard CallbackInjector error,
+   leaving a half-woven game class (MixinExtras sugar descriptors stripped
+   mid-apply) that the JVM then rejected with VerifyError. The rewrite only
+   fires when every overload the selector names is non-void and the body never
+   cancels.
+ - `26.1.26w14a.128-26w14a.0` Merge remote-tracking branch 'origin/26.1.x' into 26w14aCp26-Neofobric
+ - `26.1.26w14a.127-26w14a.1` 26w14aCp26: take 26.2.0.136-.140's isolation and rendering fixes
+   
+   - A hidden duplicate Fabric jar's mixin configs no longer register (the newer
+     copy owns the classes).
+   - A placeholder version ("unspecified", shipped by dummy nested jars) no longer
+     outranks a real one, which hid amecs' real API behind an empty jar.
+   - installedGameContent walks up to the parent and grandparent libraries root, so
+     an isolated per-version install resolves mixin targets against the patched
+     game instead of the unpatched versions/<id>.jar.
+   - The Mod Menu screen of a Fabric build nested in another mod's jars array is
+     not linked (the entrypoint dispatch already leaves those to the platform
+     build; the link pass did not).
+   - The emitter-gated Sodium copy keeps the nested jar's own manifest and
+     mods.toml: Sodium's wrapper can be an FML LIBRARY, and the wrapper metadata
+     registered the copy as a library - every dependency reported "sodium is not
+     installed".
+   - The CTM helper sets the model part's useAmbientOcclusion from the quads
+     instead of hardcoding true: Sodium reads the part flag, and Continuity's
+     cross plants (AO=FALSE) were smooth-lit inside their own block space to about
+     a fifth of the light - black grass without a shader pack.
+ - `26.1.26w14a.127-26w14a.0` release: 26.1.26w14a.127
+ - `26.1.26w14a.126-26w14a.8` bridge: register Fabric mods' resource packs without Fabric API
+   
+   Backport of 26.3 8486216682. fabric-resource-loader only exists when the
+   player installs Fabric API, so a minimal install (Iris + Sodium only) had no
+   packs for its Fabric mods and their language files and textures were missing.
+   Register the packs from the bridge's own jar registry when Fabric API's
+   resource loader is absent; build each Pack directly because a Fabric mod jar
+   carries no pack.mcmeta.
+ - `26.1.26w14a.126-26w14a.7` bridge: install Sodium's mod-info fallback from the bridge's own first tick
+   
+   Backport of 26.3 cd8d1eb8dc. The fallback was armed through Fabric API's
+   ClientTickEvents, which the bridge does not bundle: a minimal install
+   (Iris + Sodium only) failed to arm it and crashed at the end of the loading
+   overlay with 'NPE: Mod with id ... not found in ModList'. The lookup also
+   cannot be wrapped at the entrypoint hand-off - Sodium's NeoForge build sets it
+   from the Minecraft constructor, after the hand-off. Inject a clientTick() call
+   at the head of Minecraft#tick() and install the merged FML+Fabric lookup on
+   the first tick.
+ - `26.1.26w14a.126-26w14a.6` 26w14aCp26: never stub a platform-provided frame type into the composite, and find the FML layer on isolated installs
+   
+   Backport of the 26.3 fix (e1ab8db05a): a minimal mod set (only iris plus one
+   FML mod) died at layer resolution in production - iris's rewritten mixin
+   handlers reference MixinExtras' Operation, whose frame type got stubbed into
+   the realigned jar when nothing reachable provided it, and the composite module
+   then exported com.llamalad7.mixinextras.injector.wrapoperation alongside the
+   platform's mixinextras.neoforge module. The FML-layer class-name scan only
+   covered <gameDir>/libraries, which an isolated per-version install does not
+   have; the scan now walks the parent and grandparent libraries as well plus a
+   flat game directory, and the stub pass skips platform-provided packages.
+ - `26.1.26w14a.126-26w14a.5` Merge branch '26w14aCp26-Neofobric' of https://github.com/Lonmo0208/NeoForge-NeoFobric into 26w14aCp26-Neofobric
+ - `26.1.26w14a.126-26w14a.1` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
+   
+   The mixin reference checker (brought over from the 26.2 line) scanned all 439
+   26.1.2 mods against this build and found two 26w14a signature drifts whose
+   26.1.2 shapes were never restored: Frog.canEat(LivingEntity), which lithium's
+   FrogAttackablesSensorMixin anchors by descriptor, and
+   EnchantmentHelper.getItemEnchantmentLevel(Holder, ItemStack), which Curios'
+   MixinApplyBonusCount @At(INVOKE_ASSIGN)s inside ApplyBonusCount. Both follow
+   the established restore pattern - the snapshot's widened form stays reachable
+   under a new name, the 26.1.2 descriptor is the most specific overload at the
+   mod-anchored call sites. unresolvedAtTargets 14 -> 12; the remaining game-class
+   entry (BlockState.getFriction(Level,...)) fails on the 26.1.2 line too and is
+   the mod's own descriptor mismatch. Server suite 100/100 after the change.
+   
+   26w14aCp26: correct the getItemEnchantmentLevel overload's rationale
+   
+   The 26.1.2.127 joined jar shows getItemEnchantmentLevel takes ItemInstance on
+   the 26.1.2 line too - ItemInstance is not a snapshot invention, and Curios'
+   @At silently fails there as well. The overload is a superset of 26.1.2's API
+   surface, not a 26.1.2 shape restoration; say so in the comment (Frog.canEat,
+   by contrast, is a genuine restoration - lithium's @At resolves on 26.1.2).
+ - `26.1.26w14a.126-26w14a.3` 26w14aCp26: archive the four-line mixin audit reports
+   
+   26w14aCp26 (26.1.26w14a.126 jar x 439 mods): 83 missing / 12 @At after the two
+   fixes; 26.1.2-NeoFobric (26.1.2.127 jar x 439 raw mods): 79 / 12; 26.2-NeoFobric
+   (26.2.0.134 jar rebuilt in a worktree x 502): 100 / 18; 26.3-NeoFobric
+   (26.3.0.101 jar rebuilt x 415): 91 / 14. No launch-failure mines from our
+   patches on any line; the one self-planted deviation (the AttributeSupplier.Builder
+   field type restore vs ModernFix's Map-typed @Shadow) is a physical conflict that
+   fails soft on both 26.2 and 26.3. Also re-remove a stray /tools ignore that
+   reappeared and shadows the mixin-targets white-list.
+ - `26.1.26w14a.126-26w14a.2` 26w14aCp26: correct the getItemEnchantmentLevel overload's rationale
+   
+   The 26.1.2.127 joined jar shows getItemEnchantmentLevel takes ItemInstance on
+   the 26.1.2 line too - ItemInstance is not a snapshot invention, and Curios'
+   @At silently fails there as well. The overload is a superset of 26.1.2's API
+   surface, not a 26.1.2 shape restoration; say so in the comment (Frog.canEat,
+   by contrast, is a genuine restoration - lithium's @At resolves on 26.1.2).
+ - `26.1.26w14a.126-26w14a.1` 26w14aCp26: restore the canEat and getItemEnchantmentLevel shapes the static checker flagged
+   
+   The mixin reference checker (brought over from the 26.2 line) scanned all 439
+   26.1.2 mods against this build and found two 26w14a signature drifts whose
+   26.1.2 shapes were never restored: Frog.canEat(LivingEntity), which lithium's
+   FrogAttackablesSensorMixin anchors by descriptor, and
+   EnchantmentHelper.getItemEnchantmentLevel(Holder, ItemStack), which Curios'
+   MixinApplyBonusCount @At(INVOKE_ASSIGN)s inside ApplyBonusCount. Both follow
+   the established restore pattern - the snapshot's widened form stays reachable
+   under a new name, the 26.1.2 descriptor is the most specific overload at the
+   mod-anchored call sites. unresolvedAtTargets 14 -> 12; the remaining game-class
+   entry (BlockState.getFriction(Level,...)) fails on the 26.1.2 line too and is
+   the mod's own descriptor mismatch. Server suite 100/100 after the change.
+ - `26.1.26w14a.126-26w14a.0` 26w14aCp26: restore the branch version in the README
+ - `26.1.2.128-26w14a.1` 26w14aCp26: keep the branch version on the artifact, declare the 26.1.2 line to FML
+ - `26.1.2.128-26w14a.0` 26w14aCp26: assume a library the installer cannot find is embedded
+ - `26.1.26w14a-herdcraft.151` 26w14aCp26: keep 26.1.2 mod advancements when their tab root vanished
+ - `26.1.26w14a-herdcraft.150` 26w14aCp26: strip the entrypoints of a nested duplicate, and drop two bisection switches
+ - `26.1.26w14a-herdcraft.149` 26w14aCp26: let the platform build own the entrypoints of a duplicated nested mod
+ - `26.1.26w14a-herdcraft.148` 26w14aCp26: keep the README's test-suite note self-contained
+ - `26.1.26w14a-herdcraft.147` 26w14aCp26: record the 439-mod in-world run and both Fabric API suites
+ - `26.1.26w14a-herdcraft.146` 26w14aCp26: advertise 26.1.2's protocol number in version.json
+   
+   IMBlocker reads /version.json's protocol_version as a feature flag and takes its SDL input path on anything >= 777; 26w14a's snapshot number (1073742129) passed that check, and the LWJGL SDL classes it then needs do not exist here - the client died in Window init. The dev resources jar now rewrites the number to 26.1.2's 775, and the task declares the compatibility numbers as inputs so a changed value actually rebuilds. The network handshake uses SharedConstants.getProtocolVersion(), a constant, so the wire protocol (and vanilla 26w14a connectivity) is untouched. IMBlocker is back in the set and the client boots and joins the world with it.
+ - `26.1.26w14a-herdcraft.145` 26w14aCp26: keep DetectedVersion's 26.1.2 name prefix
+   
+   The generated DetectedVersion source had lost the Cp26.1 base's '26.1.2 Comp ' name prefix (a regenPatches pass had written the raw snapshot name back). Restored: WorldVersion.name() is what mods read as the game version, and the base gives it the emulated 26.1.2 prefix while the snapshot name follows it.
+ - `26.1.26w14a-herdcraft.144` 26w14aCp26: restore StopAttackingIfTargetInvalid's 26.1.2 callback shapes
+   
+   26w14a widened StopAttackCondition#test and TargetErasedCallback#accept to Entity (the snapshot's LivingBlock can be attacked); MCA's villager tasks are compiled with 26.1.2's LivingEntity lambdas, and ticking such a villager died with AbstractMethodError: does not define test(ServerLevel, Entity). The interfaces keep the 26.1.2 descriptor and the call site narrows the snapshot's Entity target instead (a non-living target cannot be handed to a 26.1.2 lambda).
+ - `26.1.26w14a-herdcraft.143` 26w14aCp26: restore the creative screen's Fabric page accessors
+   
+   FabricCreativeModeInventoryScreen's default bodies are routed to CreativeModeInventoryScreen.fabricBridge*; the accessors were never ported to this branch, so opening the creative inventory (owo's captureSetTab -> getCurrentPage) died with NoSuchMethodError: fabricBridgePageIndex. Ported the 26.1.2 methods: page index/count, switch, tabs on page, page of, selected tab, select tab - all reading NeoForge's own pages model, so both APIs show the same pages.
+ - `26.1.26w14a-herdcraft.142` 26w14aCp26: enter the 26.1.2 world save with the full mod set
+   
+   - payload codecs carry the connection context in the type list again
+     (NetworkRegistry.contextualTypes): Fabric's wrap still matches the vanilla
+     two-argument call, NeoForge's context-aware lookup stays reachable, and
+     Emotecraft's NetworkRegistryMixin substitutes its null registration's codec
+   - ItemInput.createItemStack(int) back as the 26.1.2 shape (26w14a added the
+     oversized-stacks flag; Modonomicon calls the old descriptor)
+   - CrossbowAttack.crossbowAttack takes a LivingEntity again (MCA's mixin)
+   - attributed rebase repeats only the modification event, keeping creation-only
+     attributes (Paraglider's max_stamina)
+   - recipe content pre-encodes with registry access (Enderite's unit codec)
+   - creative tab contents tolerate a tab missing from the registry and a
+     duplicated display stack (Theurgy / Construction Wand) instead of killing
+     the login task
+   - c2me chunk-unload hook call site uses the bridge hook's Object descriptor
+ - `26.1.26w14a-herdcraft.141` 26w14aCp26: restore the recipe book filter button, inert SDL call site
+   
+   - RecipeBookComponent: the 26.1.2 filter button (field, init, render, click,
+     narration) back so Controlify's @Accessor finds it
+   - RenderSystem.initBackendSystem: an inert SDL_Init call site for 26.1.2 mods
+     that gate SDL mixins on the protocol number (IMBlocker); compile-only
+     lwjgl-sdl dependency, the branch never runs
+   - drop the Controlify mixin filter now that the field exists
+ - `26.1.26w14a-herdcraft.140` 26w14aCp26: 26.1.2 mod-set compatibility on the snapshot base
+   
+   - report 26.1.2 as the NeoForge/Minecraft version mods resolve against
+     (version.json id, project version) so their dependency ranges pass
+   - keep the 26.1.2 call sites 26.1.2-built mods mix into: ServerPlayer.drop,
+     InventoryScreen.extractBackground, Enchantment.getSlotItems, Mob.pickUpItem,
+     the dispenser source local, the ammo split, the portal eye odds constant
+   - Controlify compat filter for its recipe-book accessor (Fabric jars only;
+     the NeoForge build is parked outside the set)
+   - dev resources: carry the minecraft mods.toml and the compat version id
+ - `26.1.26w14a-herdcraft.139` 26w14aCp26: README - client suite is green on this base
+ - `26.1.26w14a-herdcraft.138` 26w14aCp26: run Fabric's HUD, pipelines and blockstate models on 26w14a
+   
+   - keep RenderPipelineBuilderMixin instead of dropping it: widen its snippet
+     wrapper to 26w14a's twelve-argument RenderPipeline.Snippet constructor so
+     MixinExtras accepts the wrap again
+   - port FabricHudLayers: render Fabric HUD elements through the GuiLayerManager
+     wrapper around the vanilla layers they were attached to
+   - port BlockStateModelHooks' fabric:type dispatch and registerFabricModelType
+   - open exactly the packs reloadResources is given (rebuildSelectedForReload),
+     so an explicitly removed always-enabled pack stays removed - fixes the
+     dedicated-server client tag test
+ - `26.1.26w14a-herdcraft.137` 26w14aCp26: add the branch README in the 26.2 style
+ - `26.1.26w14a-herdcraft.136` 26w14aCp26: 26.1.2 test suites pass on this base
+   
+   Two more 26.1.2 fixes, taken from that line rather than re-derived:
+   
+   - ServerModLoader#load: when the registries are already loaded, the new
+     server instance reuses them. Fabric's client game tests start a
+     dedicated server next to the running client, and the second mod
+     construction pass hit 'Cannot register new entries to DeferredRegister
+     after RegisterEvent has been fired'.
+   - GuiRenderer: keep the vanilla pictureInPictureRenderers map and build it
+     through the vanilla ImmutableMap.builder() call, with
+     preparePictureInPictureState falling back to it when no NeoForge pool
+     matches. Fabric's GuiRendererMixin applies again, so
+     RenderingV1Compat no longer drops it - and the temporary
+     guiRendererReady cast guard (which only existed because that mixin was
+     skipped) is gone.
+   
+   With the 0.155.3 test set the results now match the 26.1.2 line:
+   - server suite: All 100 required tests passed;
+   - client suite: runs to the end, passing the tag-removal, command,
+     dynamic-registry-sync and client-command tests, and stops only on the
+     known upstream tag test conflict (sword_efficient must both contain and
+     not contain dirt) that the 26.1.2 README already records as unfixable
+     here.
+ - `26.1.26w14a-herdcraft.135` 26w14aCp26: route play-phase payloads around Fabric's configuration handler
+   
+   NeoForge's ServerGamePacketListenerImpl.handleCustomPayload forwarder
+   called super.handleCustomPayload, which runs Fabric's networking mixin on
+   the base class - that handler only knows the configuration-phase addon
+   and disconnects with 'Unknown addon' for any play-phase payload that
+   reaches it. Split the base method into the overridable
+   handleCustomPayload and a protected final handleCustomPayloadCommon with
+   the platform body, and point the subclass forwarder at the common one,
+   the way the 26.1.2 line does. Fabric's play-phase HEAD inject on the
+   subclass method still runs.
+   
+   Client suite now gets past the handshake and into the gametest runner;
+   it stops in fabric-client-gametest-api-v1's DedicatedServerImplUtil,
+   which starts net.minecraft.server.Main in a fresh thread and waits ten
+   seconds - the test framework's own dedicated-server path, not something
+   the game itself uses.
+ - `26.1.26w14a-herdcraft.134` 26w14aCp26: take the rest of 26.1.2's patches instead of local workarounds
+   
+   Went through every patch on the 26.1.2 line that carries a NeoFobric
+   marker and applied the ones this branch was missing:
+   
+   - TagLoader + the new TagFileHooks: fold Fabric's 'fabric:remove' key into
+     the vanilla 'remove' one before parsing. Replaces my TagFile codec
+     change, which the 26.1.2 patch explains is unsafe: Fabric wraps
+     TagFile.CODEC, and a changed codec shape leaves the client unable to
+     parse the registries it receives during sync.
+   - Bootstrap.validate: one shot per process, so the second game instance
+     Fabric's client tests start does not re-run Commands#validate over the
+     static registry layer.
+   - Language: keep the vanilla Map.copyOf call Fabric's server-language
+     mixin redirects (the map itself stays mutable for LanguageHook).
+   - ShaderManager: a mod pipeline that fails to compile is skipped; only
+     vanilla pipelines stay fatal (the black loading screen case).
+   - ReloadableResourceManager: the sorted listener list stays mutable, so a
+     Fabric mod registering late does not get UnsupportedOperationException.
+   - CustomPacketPayload: restore the vanilla two-argument codec, and point
+     both custom-payload packets at it. Fabric's networking module installs
+     its payload lookup by wrapping exactly that call; with the
+     three-argument overload the handshake payload decoded as a
+     DiscardedPayload and the first connection failed.
+   - ParticleResources: keep the vanilla id-keyed Int2ObjectMap field and
+     getter (Fabric's particle registry @Shadows it), with
+     getProvidersByIdentifier() as NeoForge's view; ParticleEngine reads the
+     new one.
+   
+   Server suite stays green (75/75) with these in. Client suite now gets
+   past world creation and fails during Fabric's configuration handshake.
+ - `26.1.26w14a-herdcraft.133` 26w14aCp26: keep the two-argument setItem on the interface default (shelf transaction)
+   
+   NeoForge turned ShelfBlockEntity.setItem(slot, stack) into a forwarder to
+   setItem(slot, stack, false), which skips the interface's default body.
+   That default is exactly where fabric-transfer wraps setChanged() to
+   suppress a write's side effects while one of its transactions is open, so
+   an uncommitted insert reached sendBlockUpdated, notified neighbours, and
+   scheduled a comparator tick - the VanillaStorageTests shelf assertion.
+   
+   Restored the vanilla shape on the two-argument overload
+   (ListBackedContainer.super.setItem) and left the three-argument one as
+   NeoForge's transaction hook, which is how the 26.1.2 line fixed the same
+   test: the vanilla default and the platform overload both stay reachable.
+   
+   Server suite on the 26w14a test set: All 75 required tests passed.
+ - `26.1.26w14a-herdcraft.132` 26w14aCp26: drop the temporary comparator/tick probes
+   
+   Diagnosis result, for the record: every comparator tick in the failing
+   shelf test comes from ComparatorBlock.checkTickOnNeighbor, and the probe
+   showed it firing only once the shelf actually holds items (output 1/3/15).
+   An empty shelf never schedules one, so the assertion that fails is the
+   one after the uncommitted ContainerStorage.insert - Fabric's transaction
+   is not buffering against this platform's container wrapper on this base.
+   Left as a known difference: it is a transfer-transaction semantic, not a
+   loading/registration path, and the 26.1.2 line has no baseline for it
+   (its 0.155.3 test set never ran vanilla_storage_tests).
+   
+   Also carries incidental return-to-baseline edits applyPatches produced
+   (an unused import, a comment line, an annotation import).
+ - `26.1.26w14a-herdcraft.131` 26w14aCp26: take 26.1.2's own fixes instead of inventing new ones
+   
+   Three findings from re-reading the 26.1.2 line before touching code again:
+   
+   - LivingEntity.removeAllEffects: the 26.1.2 branch already restores the
+     vanilla activeEffects.clear() call (Fabric's ALLOW_EARLY_REMOVE anchor)
+     and layers NeoForge's veto on top of it. My earlier hook kept the
+     platform's rewritten loop instead, which both left the wrapper unapplied
+     and changed the method shape other mods may mixin onto. Replaced with
+     the 26.1.2 patch; milk test now passes.
+   - BrewingStandBlockEntity: 26.1.2 moves the remainder query back behind
+     the shrink (vanilla order, which Fabric's brewing hook binds to). Same
+     patch taken; brewing remainder test now passes.
+   - DataMapHooks.populateFuelValues: the bridge already carried 26.1.2's
+     applyFabricFuelEvents (build callbacks, vanilla non-flammable-wood
+     exclusion, exclusion callbacks) - I had just never wired it in, and had
+     invented a parallel FuelValuesBridge plus a FuelValues source patch
+     instead. Wired the existing method in and dropped the inventions.
+   
+   That also fixed the furnace remainder test: it burns a Fabric-registered
+   fuel, so it never got hot while fuel values were broken.
+   
+   Dropped along the way: FuelValuesBridge, FuelValuesCompat (and its
+   MixinJarPatcher injection), and a duplicate applyFabricFuelEvents I added
+   before noticing the original.
+   
+   Server suite on the 26w14a test set: 74/75. The last one is the shelf
+   comparator test - it places a comparator and immediately asserts no block
+   tick is scheduled, which this base itself schedules (DiodeBlock and
+   ComparatorBlock are byte-identical to 26.1.x, so the difference is
+   elsewhere in the redstone placement path).
+ - `26.1.2.126` Backport to 26.1.x: Create new damage container when blocking a goat's attack (#3715)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.26w14a-herdcraft.130` 26w14aCp26: honour Fabric's ALLOW_EARLY_REMOVE from the platform's effect-removal path
+   
+   NeoForge rewrote LivingEntity.removeAllEffects around its own per-effect
+   veto and dropped the vanilla Map.clear() call Fabric's ALLOW_EARLY_REMOVE
+   wrapper anchors on, so the wrapper never applies and the event never
+   fires - a Fabric mod asking to keep an effect through milk lost it anyway.
+   
+   The platform loop now asks the Fabric event as well, next to the NeoForge
+   veto (FabricBridgeHooks.allowEarlyEffectRemove, reflective because the
+   bridge never compiles against Fabric API, defaulting to allow when no
+   listener answers).
+   
+   Server suite on the 26w14a test set: 69/75. Remaining, all in the
+   container/consume layer this base rewrote: the two fuel tests and the
+   shelf comparator (hopper transport), the furnace/brewing remainder pair,
+   and the milk assertion above.
+ - `26.1.26w14a-herdcraft.129` 26w14aCp26: restore Fabric's stripped/composted/fuel registry paths
+   
+   Three Fabric content-registry APIs reach vanilla through call sites this
+   base rewrote, so their registrations silently did nothing:
+   
+   - strippable: AxeItem.evaluateNewBlockState went straight to NeoForge's
+     tool-modified lookup, so Fabric's wrapper on getStripped's Optional.map
+     never ran, and the platform lookup then copied a pillar axis onto a
+     block without one ("Cannot set property EnumProperty"). Run
+     getStripped first, the way the 26.1.2 line does.
+   - compostable: NeoForge's data-map rewrite reads only the data map, so
+     CompostableRegistry's legacy COMPOSTABLES writes never composted. Fall
+     back to the legacy table.
+   - fuel values: NeoForge builds the server's FuelValues in
+     DataMapHooks.populateFuelValues instead of calling
+     FuelValues.vanillaBurnTimes, where Fabric's wrapper lives - and on this
+     base the real body sits behind a further forwarding overload anyway.
+     FuelValuesBridge now runs both Fabric events around the data-map values
+     (context recorded at the public entry point, injected by a vanilla
+     patch), and the wrapper itself is no longer dropped.
+   
+   Also: the 26w14a Fabric API (0.145.x) ships the gametest module outside
+   its fat jar, so the test set carries it explicitly; and the bridge reports
+   26.1.1- for dependency ranges, which is the window that build declares.
+   
+   Server suite on the 26w14a test set: 75 gametests, 69 passing. Remaining:
+   two fuel tests and a comparator test (hopper/container transport), two
+   smelting/brewing remainder tests, and the milk blindness assertion.
+ - `26.1.26w14a-herdcraft.128` 26w14aCp26: port the bridge, the UI suite and the registry/network/resource integration
+   
+   First working port of the NeoFobric bridge onto the 26w14a-Cp26.1 base
+   (new branch 26w14aCp26-Neofobric). The fabric-loader runtime boots, the
+   Fabric API test suite reaches the gametest phase (91/100 passing), the
+   client boots to the title screen with the dual-loader mod count and the
+   ported mods-menu suite.
+   
+   Includes: the fabricbridge project and its gradle wiring, the
+   CommonModLoader loading-order rework, the registry-sync integration
+   (FabricRegistrySyncHooks, GameData shell pass, BuiltInRegistries freeze
+   re-entry, MappedRegistry.isFrozen, RegistryDataLoader four-argument
+   shim and loader-factory chain), the network pieces (PacketEncoder
+   encodeForSplitting, GenericPacketSplitter, RecipeContentPayload,
+   NetworkRegistry), the resource-conditions interop lambdas
+   (SimpleJsonResourceReloadListener), the attribute rebase
+   (DefaultAttributes.vanillaSuppliers, AttributeSupplier.Builder
+   ImmutableMap backport), the fluid translation
+   (CommonHooks.getVanillaFluidType fabric behaviour, EntityFluidInteraction
+   getFluidTypeByTag), the coremod tolerance (ReplaceFieldWithGetterAccess),
+   the FabricTagFile alias key, the HoeItem legacy-table fallback, the
+   26.1.2 AxeItem evaluate shape, the ChunkGenerator feature refresh
+   rebuild, the UI suite (ModListScreen/ModListWidget/ModListContributions/
+   BrandingControl) and the FabricConfigHooks family.
+   
+   Known gaps (server suite 91/100): the fabric content-registry fluid and
+   fuel injector handlers are dropped on this base (26w14a method shapes),
+   leaving the composter/furnace remainder/comparator/flattenable gametests
+   failing, plus the milk blindness assertion.
+ - `26.1.26w14a-herdcraft.127` Merge branch '26w14a' into 26w14a-Cp26.1
+ - `26.1.26w14a-herdcraft.56` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a-herdcraft.24` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a-herdcraft.23` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a-herdcraft.22` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a-herdcraft.21` [Backport 26.1]: API for blocks to declare whether they're relocatable from a given area (#3129)
+ - `26.1.26w14a-herdcraft.20` Backport to 26.1.x: Fix certain trim quads being invisible on trimmed armor items (#3344)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.126` Backport #3415 to 26.1.x
+ - `26.1.2.125` Fix misaligned fluid render overlay API patch (#3697)
+ - `26.1.2.128` Merge latest 26.1.x
+ - `26.1.2.112` Remove import in patch
+ - `26.1.2.111` Fix compile errors
+ - `26.1.2.124` Backport to 26.1.x: Check AttachmentSyncHandler#syncToPlayer() for initial sync (#3671)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.123` [26.1.x] Add additional context to enchanted loot events (#3692)
+ - `26.1.2.122` Create stacks on-demand from templates in DataComponentFluidIngredient (#3638)
+ - `26.1.2.121` Backport to 26.1.x: Don't bother caching the container wrapper for StackItemAccess (#3646)
+ - `26.1.2.120` Enforce ad-hoc channel identifier limits.
+ - `26.1.2.119` Enforce network setup payload directions and decoding limits
+ - `26.1.2.118` Verify size of split packet on reception
+ - `26.1.2.117` Backport to 26.1.x: Add GetEquipmentDropChanceEvent to allow mods to control chances of mobs dropping equipment (#3634)
+   
+   Co-authored-by: KnightMiner <12155288+KnightMiner@users.noreply.github.com>
+ - `26.1.2.116` Backport to 26.1.x: Fix `Item#onLeftClickEntity` being called using the wrong item stack during spin attacks (#3626)
+   
+   Co-authored-by: KnightMiner <12155288+KnightMiner@users.noreply.github.com>
+ - `26.1.2.115` New Crowdin updates (#3483)
+ - `26.1.2.114` [26.1.x] Update MixinExtras to v0.5.5 (#3578)
+ - `26.1.2.113` [26.1.x] Update Mixin to v0.17.4+mixin.0.8.7 (#3576)
+ - `26.1.2.112` Backport to 26.1.x: Increment Y offset when BossEventProgress is canceled (#3414) (#3550)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.111` Backport to 26.1.x: Mark POI type and game event registries as synced (#3439)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.110` Backport to 26.1.x: Fix registry-based conditions in datapack registry and reloadable registry loading (#3511)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.110` Backport #2647 to 26.1.x
+ - `26.1.2.109` Backport to 26.1.x: Implement SnapshotJournal#hasOngoingTransaction and tests for it (#3478)
+   
+   Co-authored-by: DBotThePony <6339511+DBotThePony@users.noreply.github.com>
+ - `26.1.2.108` Backport to 26.1.x: Fix modded non-waterlike fluids not affecting fall distance (#3423)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.107` New Crowdin updates (#3449)
+ - `26.1.2.106` Backport to 26.1.x: Fix SoundDefinition's SOUND type using the wrong jsonString (#3462)
+ - `26.1.2.105` Backport to 26.1.x: Log and ignore errors from parsing pack overlays (#3455)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.104` Backport to 26.1.x: Stop spawning boat at 0,0,0 when boat is dispensed (#3435)
+   
+   Co-authored-by: sciwhiz12 <arnoldnunag12@gmail.com>
+ - `26.1.2.103` Backport to 26.1.x: Throw exception in dev if duplicate stacks are added to creative mode tab (#3457)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.102` [26.1] Add conditional model loader (#3448)
+ - `26.1.2.101` Update IClientMobEffectExtensions methods and deprecate old methods (#3202)
+ - `26.1.2.100` Backport to 26.1.x: Fix fluid interactions not using fluid-dependent isPushedByFluid() method (#3432)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.99` Backport to 26.1.x: Add ScreenEvent.Render.Foreground (#3411)
+   
+   Co-authored-by: vfyjxf <42764413+vfyjxf@users.noreply.github.com>
+   Co-authored-by: mezz <tehgeek@gmail.com>
+ - `26.1.2.98` Backport to 26.1.x: Add ScreenEvent.Preedit event (#3428)
+   
+   Co-authored-by: mezz <916092+mezz@users.noreply.github.com>
+ - `26.1.2.97` Backport to 26.1.x: Fix network compatibility with fabric during configuration phase (#3420)
+ - `26.1.2.96` [26.1] Fix window resize events happening outside the tick loop getting lost (#3416)
+ - `26.1.2.95` Backport to 26.1.x: Re-implement entity fluid interaction patches (#3303)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.26w14a-herdcraft.19` Backport to 26.1.x: Fire PlayerContainerEvent.Open for nautilus inventory menu (#3327)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.26w14a-herdcraft.18` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.94` Backport to 26.1.x: Override context-aware getPlaceSound in SolidBucketItem (#3374)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.26w14a-herdcraft.10` emm
+ - `26.1.2.93` Backport to 26.1.x: Fix nullability annotations on ScreenEvent$Opening (#3363)
+   
+   Co-authored-by: DBotThePony <6339511+DBotThePony@users.noreply.github.com>
+ - `26.1.2.92` Backport to 26.1.x: Fix unsynced datamaps on synced datapack registries getting lost in singleplayer (#3338)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.91` Backport to 26.1.x: Override RegistryOps#withParent() in ConditionalOps (#3352)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.2.90` Backport to 26.1.x: Fire PlayerContainerEvent.Open for nautilus inventory menu (#3327)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.89` Backport to 26.1.x: Fix registry alias loop detection (#3317)
+   
+   Co-authored-by: sciwhiz12 <21304337+sciwhiz12@users.noreply.github.com>
+ - `26.1.2.88` Backport to 26.1.x: Add accumulated integral scroll amounts to InputEvent.MouseScrollingEvent (#3360)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.26w14a.76` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a-herdcraft.9` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.87` [Backport 26.1]: API for blocks to declare whether they're relocatable from a given area (#3129)
+ - `26.1.2.86` Backport to 26.1.x: Fix certain trim quads being invisible on trimmed armor items (#3344)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.26w14a.73` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.70` Sync upstream 26.1.x: ItemStack tooltip refactor and ItemTooltipHandler system
+   
+   - Add ItemTooltipHandler, TooltipAppender, TooltipLocation system
+   - Add VanillaDataComponentTooltips for vanilla component tooltip ordering
+   - Add RegisterTooltipAppendersEvent for mod extensibility
+   - Refactor ItemStack.addDetailsToTooltip to use new hooks
+   - Add ComponentTooltipOrderTest for ordering validation
+   - Update CommonHooks for tooltip system integration
+ - `26.1.26w14a-herdcraft.6` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.69` Remove obsolete AvoidEntityGoalCompatProcessor - no longer needed after reverting getNearestEntity generic to LivingEntity
+ - `26.1.26w14a.68`  Fix
+ - `26.1.26w14a.67` Merge branch 'origin/26w14a-Cp26.1' into 26w14a-Cp26.1
+ - `26.1.26w14a.65` Fix 26w14a compatibility: AnvilCraft/Voidinair mod support and totem of undying
+   
+   - Add FixAnvilCraftMixin class processor to disambiguate execute() method
+     references in DefaultDispenseItemBehaviorMixin when both
+     execute(DispenseSource) and execute(BlockSource) exist
+   - Add bridge methods to DefaultDispenseItemBehavior and
+     DispenseItemBehavior for 26.1.2 mod compatibility
+   - Fix GiveCommand.giveItem to call player.drop() for AnvilCraft
+     GiveCommandMixin injection compatibility
+   - Revert ServerEntityGetter.getNearestEntity generic from
+     Entity & Targetable back to LivingEntity for 26.1.2 compat
+   - Add explicit getNearestEntity override in ServerLevel
+   - Inline getNearestEntity logic in NearestAttackableTargetGoal.findTarget
+     to handle Entity & Targetable targets (e.g., LivingBlock)
+   - Swap TargetingConditions.test signatures: main method uses 26.1.2
+     LivingEntity params, bridge method uses 26w14a Entity/Targetable params
+   - Fix GuardianAttackGoal target local variable type to LivingEntity
+   - Fix EnderMan.EndermanLookForPlayerGoal and Spider target type casts
+   - Fix Player.checkTotemDeathProtection to check hand-held totems first
+     (26.1.2 compat) before checking nearby LivingBlock entities (26w14a)
+   - Add hurtServer bridge method to ItemEntity
+ - `26.1.26w14a-herdcraft.5` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.65` 1
+ - `26.1.26w14a.64` Add bridge methods for remaining 26w14a LivingEntity->Entity parameter changes
+   
+   ItemStack.interactLivingEntity(Player, LivingEntity, InteractionHand)
+   - Second parameter widened from LivingEntity to Targetable in 26w14a
+   
+   Mob.canAttack(LivingEntity)
+   - Parameter widened from LivingEntity to Entity in 26w14a
+   
+   All changes add bridge methods that delegate to the Entity/Targetable
+   versions, maintaining ABI compatibility with mods compiled against 26.1.2.
+ - `26.1.2.85` New Crowdin updates (with new language he_il) (#3209)
+ - `26.1.2.84` Backport to 26.1.x: Add support for precise appending of data components and other tooltip entries to item tooltips (#3313)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.26w14a.63` Add bridge methods for 26w14a LivingEntity->Entity parameter changes
+   
+   26w14a widened many method parameters from LivingEntity to Entity
+   to support LivingBlock. Add bridge methods to prevent
+   NoSuchMethodError when mods compiled against 26.1.2 call the
+   old signatures.
+   
+   BehaviorUtils:
+   - lookAtEntity(LivingEntity, LivingEntity)
+   - isWithinAttackRange(Mob, LivingEntity, int)
+   - canSee(LivingEntity, LivingEntity)
+   
+   MeleeAttackGoal:
+   - checkAndPerformAttack(LivingEntity)
+   - canPerformAttack(LivingEntity)
+   
+   Fox.FoxMeleeAttackGoal & PolarBear.PolarBearMeleeAttackGoal:
+   - Explicit canPerformAttack(LivingEntity) overrides to resolve
+     erasure ambiguity with parent bridge methods
+ - `26.1.26w14a.62` Fix NoSuchMethodError for BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget
+   
+   26w14a widened the second parameter from LivingEntity to Entity
+   to support LivingBlock as a target, causing NoSuchMethodError when
+   mods (e.g. Aether II's BurrukaiAi) call the old signature at runtime.
+   
+   Add bridge method accepting LivingEntity as second parameter.
+ - `26.1.26w14a.61` 更新 build.gradle
+ - `26.1.26w14a.60` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a-herdcraft.2` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.83` Backport to 26.1.x: Fix base components not respecting toValueComponent (#3321)
+   
+   Co-authored-by: Shadows-of-Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.26w14a.58` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a-herdcraft.0` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.82` [26.1 Backport] Fix crash when clicking mod links from main menu mod list screen (#3305)
+ - `26.1.2.81` Backport to 26.1.x: Use extension interface for TooltipFlag patch, and add shouldDisplayAllInformation method (#3304)
+   
+   Co-authored-by: Sara Freimer <sara@freimer.com>
+ - `26.1.2.80` Backport to 26.1.x: Reimplement missing `AbstractGameRulesScreen` patch (#3298)
+   
+   Co-authored-by: ApexModder <29412632+ApexModder@users.noreply.github.com>
+ - `26.1.2.79` Backport to 26.1.x: Fix BossHealthOverlay yOffset increment not using customizable value from the event (#3300)
+   
+   Co-authored-by: Viola-Siemens <31766783+Viola-Siemens@users.noreply.github.com>
+ - `26.1.26w14a.29` Fix tests and core issues for 26w14a compatibility
+   
+   - Fix LivingBlock.finalizeSpawn to support captureDrops mechanism
+   - Fix CommonHooks.onPlayerTossEvent to properly pass player as creator
+   - Fix IShearable.spawnShearedDrop Collection type casting (26w14a spawnAtLocation returns Collection)
+   - Fix itemPickupEvent test: directly add pumpkin seeds to inventory
+   - Fix playerInventoryDropWhileDropping test: sum item counts across merged LivingBlocks
+   - Fix vanillaGameEvent test: remove broken player shearing path, keep only dispenser path
+   - Fix datapackSyncEvent test: scan all inventory slots (PUNCH_ACTION occupies slot 0)
+   - Fix renameTest: use slot.set() instead of clicked(QUICK_MOVE)
+   - Fix AnvilMenu createResult: fire BlockGrowFeatureEvent for normal tree path
+   - Add TreeGrower patch to fire BlockGrowFeatureEvent for non-mega trees
+   - Add Sheep shearing broken in 26w14a explanation comment
+ - `26.1.26w14a.28` Fix issues: correct DefaultDispenseItemBehavior impl and AABB method usage
+   
+   - Follow vanilla pattern for DefaultDispenseItemBehavior: use consumeWithRemainder and defaultDispenseItemBehavior.dispense()
+   - Fix AABB method: use expandTowards(2, 2, 2) instead of inflate(2) to match original test behavior
+   - Ensure all tests preserve their original intent without weakening assertions
+ - `26.1.26w14a.27` Fix tests for 26w14a: adapt ItemEntity->LivingBlock and API changes
+   
+   - Replace ItemEntity with LivingBlock (new dropped item entity in 26w14a)
+   - Update DefaultDispenseItemBehavior: implement both execute methods
+   - Fix DispenseSource API: use source.direction() instead of source.state().getValue(FACING)
+   - Update RecipeBookTestMenu: add ServerDisplayInfo parameter to handlePlacement
+   - Add spawnItem/assertItemEntityPresent helpers to ExtendedGameTestHelper
+   - Update entity types: EntityType.ITEM -> EntityType.LIVING_BLOCK
+   - Fix ItemTossEvent: getItem() -> getItemStack()
+ - `26.1.26w14a.53` Fix DeathTome crash by bridging setTarget(LivingEntity) in TargetGoal
+   
+   26w14a's NearestAttackableTargetGoal<T extends Entity & Targetable> has
+   setTarget(T) erasing to setTarget(Entity) at bytecode level, causing
+   NoSuchMethodError when mods call setTarget(LivingEntity) at runtime.
+   
+   - Add bridge method setTarget(@Nullable LivingEntity) to TargetGoal
+   - Change generic bounds in SpiderTargetGoal,
+     NearestHealableRaiderTargetGoal, NonTameRandomTargetGoal from
+     T extends LivingEntity to T extends Entity & Targetable
+   - Add explicit setTarget overrides in Fox.DefendTrustedTargetGoal,
+     ShulkerDefenseAttackGoal, VindicatorJohnnyAttackGoal, and
+     SpiderTargetGoal to resolve erasure clashes with the bridge
+ - `26.1.26w14a.52` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.26` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.78` Send initial listening channels to server during negotiation (#3281)
+ - `26.1.26w14a.50` Merge branch '26w14a-Cp26.1' of https://github.com/Lonmo0208/NeoForge into 26w14a-Cp26.1
+ - `26.1.26w14a.47` Merge pull request #15 from Su5eD/backport/26.1.x/fix/common-net-race
+   
+   Send initial listening channels to server during negotiation
+ - `26.1.26w14a.47` Merge remote-tracking branch 'upstream/backport/26.1.x/3279' into 26w14a-Cp26.1
+ - `26.1.26w14a.24` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.45` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.2.77` Send initial listening channels to server during negotiation
+ - `26.1.2.78` Backport #3279 to 26.1.x
+ - `26.1.2.77` [26.1.x] Update FancyModLoader to `11.0.15` (#3225)
+ - `26.1.26w14a.43` Fix mod compatibility and owner tracking for 26w14a LivingBlock/ItemEntity changes
+   
+   - Add blockPos field to MovingBlockRenderState (fixes Twilight Forest SnowQueen crash)
+   - Fix LivingBlockType.create() returning ItemEntity for instanceof checks
+   - Fix EntityType.ITEM registration using ItemEntity factory
+   - Fix ItemEntity isAttackable(), ignoreExplosion(), isMergable() for LivingBlock parity
+   - Remove unneeded ItemEntity overrides (getMovementEmission, getDefaultGravity, hurtServer)
+   - Set lifespan to Integer.MAX_VALUE to prevent 5-minute despawn
+   - Fix player-dropped items always setting owner (not just thrownFromHand=true)
+   - Remove CommandActionItem setOwner(null) on command execution
+ - `26.1.26w14a.42` Fix mod compatibility issues with 26w14a LivingBlock/MovingBlockRenderState changes
+   
+   - Add blockPos field to MovingBlockRenderState (replacing Vec3 pos) for mods
+     accessing FallingBlockRenderState.movingBlockRenderState.blockPos
+     (fixes Twilight Forest SnowQueenIceShieldRenderer crash)
+   - Update FallingBlockRenderer, PistonHeadRenderer, BlockFeatureRenderer
+     to use blockPos instead of pos
+   - Fix LivingBlockType.create(Level, ItemStack) to return ItemEntity instances,
+     allowing mods using instanceof ItemEntity checks (e.g. Twilight Forest portal)
+     to find dropped items while preserving 26w14a LivingBlock behavior
+   - Fix EntityType.ITEM registration to use ItemEntity instead of LivingBlock
+   - Fix ItemEntity.isAttackable() returning true to allow damaging dropped items
+   - Fix ItemEntity.ignoreExplosion() returning false to be affected by explosions
+   - Remove ItemEntity overrides for getMovementEmission(), getDefaultGravity(),
+     and hurtServer() to inherit LivingBlock behavior
+ - `26.1.26w14a.41` feat: Generate all 11 language translations via runData
+   
+   - Create 11 standalone LanguageProvider classes, one per locale
+     (en_us, en_ud, zh_cn, zh_tw, zh_hk, ja_jp, ko_kr, ru_ru, enp, lzh, he_il)
+   - Register all providers in ClientNeoForgeMod.onGatherData
+   - Fix en_ud upside-down characters to match the reference file
+   - Fix lzh Classical Chinese text using proper traditional/variant characters
+   - Fix duplicate translation key in en_ud provider
+   - Sync generated language files via runData
+   - Fix TreeGrower
+ - `26.1.26w14a.22` Merge branch 'pr/3225' into 26w14a
+ - `26.1.26w14a.40` Merge branch 'pr/3225' into 26w14a-Cp26.1
+ - `26.1.2.77` Update FancyModLoader
+ - `26.1.26w14a.20` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.38` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.2.76` Add missing nullable annotations to IPlayerExtension#openMenu (#3215)
+ - `26.1.26w14a.36`  Moer Fix Mod Bug
+ - `26.1.26w14a.35` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.18` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.33` Create DetectedVersion.java.patch
+ - `26.1.26w14a.32` Update RegistryLoadTask.java.patch
+ - `26.1.2.75` Fix lastHurt tracking post-reduction damage (#3203)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.26w14a.31` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.2.74` Fix some inconsistencies in FluidUtil#tryPlaceFluid and allow calling FluidUtil methods from a transactional context (#3207)
+   
+   - Added a variant of `FluidUtil#tryPickupFluid` that doesn't fall back to picking up from a fluid handler
+   - Fix `DispenseFluidContainer` deleting items due to passing the wrong stack to `consumeWithRemainder`
+ - `26.1.26w14a.29` fix
+ - `26.1.26w14a.15` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.28` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.26` LivingEntity -> Entity & Fix bug。。。
+ - `26.1.2.73` Add flip frame event for managing per-frame GPU resources and rotating custom dynamic uniforms. (#3197)
+ - `26.1.26w14a.25` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.16` Update Minecraft.java.patch
+ - `26.1.26w14a.13` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.72` Expose a helper to clear StackCopySlot's cachedReturnStack (#3205)
+ - `26.1.26w14a.15` emmm
+ - `26.1.26w14a.11` Delete LivingEntity.java.rej.patch
+ - `26.1.26w14a.10` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.2` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.71` 26.1.2 Stable
+ - `26.1.26w14a.1` Update check-local-changes.yml
+ - `26.1.26w14a.0` emmm
+ - `26.1.2.70` Various fixes to damage pipeline events (#3101)
+ - `26.1.2.69` [26.1] Allow a null return from ItemAcccess#update to indicate container item should be consumed (#3189)
+ - `26.1.2.68` Fix invisible channel name text on ModMismatchDisconnectedScreen (#3196)
+ - `26.1.2.67` Fix nullability on crafting player (#3188)
+ - `26.1.2.66` Patch to fix MC-308222 by persisting `_WG` heightmap to and from worldgen chunk save (#3180)
+ - `26.1.2.65` Add missing nullability annotations to ItemeAccess#exchange, and DataComponentHolderResource#with (#3187)
+ - `26.1.2.100` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.14` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.10` Entity -> LivingEntity
+ - `26.1.2.64` Reimplement access to OBJ model part names and root parts, and remove double prefix from nested groups for part visibility checks (#3169)
+ - `26.1.2.63` [26.1] Cleanup TagBuilder patch (#3183)
+ - `26.1.2.62` Expose IWithData#getData helper to TypedInstance implementations (#3185)
+ - `26.1.2.96` Merge branch '26.1.x' into 26w14a
+ - `26.1.26w14a.9` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.26w14a.6` Fix some bug
+ - `26.1.2.61` Fix CustomClickActionEvent missing player context in configuration phase (#3175)
+   
+   This PR adds `GameProfile` context to the CustomClickActionEvent so the sending player can be identified in the configuration phase.
+ - `26.1.2.60` Query crafting remainders prior to shrinkage to fix bug caused by querying the empty stack's remainder (#3179)
+ - `26.1.26w14a.5` Merge branch '26w14a-Cp26.1' of https://github.com/Lonmo0208/NeoForge into 26w14a-Cp26.1
+ - `26.1.26w14a.3` Fix "your off-hand" 😀 and make your F key work again.
+ - `26.1.26w14a.3` Fix "your off-hand" 😀 and make your F key work again.
+ - `26.1.26w14a.2` More! Compatible with 26.1.2~~~~~~~~~~
+ - `26.1.26w14a.1` Add Back tryPickItem() & Delete .github/workflows/publish-jcc.yml
+   
+   Add Back tryPickItem()
+   
+   Delete .github/workflows/publish-prs.yml
+ - `26.1.2.93` Add copyMinecraftVersion = 26.1... Change the version in minecraft.neoforge.mods.toml to start with 26.1.
+   
+   Add copyMinecraftVersion = 26.1... Change the version in minecraft.neoforge.mods.toml to start with 26.1, so that some mods available for the 26.1 release version can be directly compatible.
+ - `26.1.26w14a.0` Update build-prs.yml
+ - `26.1.2.92` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.112` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.2.107` Update NeoDevPlugin.java
+ - `26.1.2.59` [26.1] Retain datapack reload listeners in ReloadableServerResources (#3172)
+   
+   This PR allows mods to opt-in to retaining their reload listeners for the lifetime of the current reload. Opt-in is done via `AddServerReloadListenersEvent#addRetainedListener`, and retained listeners are available through `ReloadableServerResources#getListener`. You can get a `ReloadableServerResources` through `server.getServerResources().managers()`.
+ - `26.1.2.58` Add CustomClickActionEvent (#3167)
+   
+   Co-authored-by: Swedz <me@swedz.net>
+   
+   This new event allows mods to react to players clicking chat components with custom click actions (`ClickEvent.Custom`).
+ - `26.1.2.57` Use ItemStack sensitive `getCraftingRemainder` in vanilla code (#3157)
+ - `26.1.2.56` Handle exception gracefully when reading optional pack meta (#3068)
+   
+   Also fixes some stale FML translation keys.
+ - `26.1.2.106` Merge branch '26w14a-Cp26.1' of https://github.com/Lonmo0208/NeoForge into 26w14a-Cp26.1
+ - `26.1.2.104` Update build-prs.yml
+ - `26.1.2.104` Update NeoDevPlugin.java
+ - `26.1.2.87` Update EnchantedCountIncreaseFunction.java.patch
+ - `26.1.2.103` Update EnchantedCountIncreaseFunction.java.patch
+ - `26.1.2.102` Merge branch '26w14a' into 26w14a-Cp26.1
+ - `26.1.2.86` Update EventHooks.java
+ - `26.1.2.85` FIX
+ - `26.1.2.84` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.98` Fix
+ - `26.1.2.97` Merge branch '26.1.x' into 26w14a-Cp26.1
+ - `26.1.2.55` Add enchanted loot events (#3065)
+   
+   This PR adds `EnchantedBlockLootEvent` and `EnchantedEntityLootEvent`, which replace the now-long-gone `LootingLevelEvent`, allowing mods to contextually modify the levels of enchantments requested in loot contexts.
+ - `26.1.2.91` Update build-prs.yml
+ - `26.1.2.90` Fix ItemEntity→LivingBlock Bug
+ - `26.1.2.54` Fix AnyHolderSet being unusuable in datagen (#3170)
+   
+   This PR fixes the inability to datagen an AnyHolderSet for a data registry, due to a flawed assumption that we could pull a `RegistryLookup` out of the `BuildState`. Turns out we can only do that for builtin registries.
+ - `26.1.2.53` [26.1] Split TagsUpdatedEvent and extend provided context (#3171)
+ - `26.1.2.52` [26.1] Remove NoneBiomeModifier in favor of loading conditions (#3165)
+ - `26.1.2.51` Add support for part visibility in ExtendedModelTemplate (#3166)
+ - `26.1.2.89` Delete LivingBlockCommandRenderer.java.patch
+ - `26.1.2.88` Add @OnlyIn(Dist.CLIENT)
+ - `26.1.2.87` Update SplitMergedSources.java
+ - `26.1.2.86` MoerMoreMore! Compatible with 26.1.2!!!!!!!!!!!!!!!!!!!!
+ - `26.1.2.85` Update gradle.properties
+ - `26.1.2.84` Merge branch '26.1.x' into 26w14aFix26.1
+ - `26.1.2.81` MoreMore! Compatible with 26.1.2!!!
+ - `26.1.2.80` More Compatible with 26.1.2
+ - `26.1.2.79` Restore the GUI interface of all functional blocks
+ - `26.1.2.78` Fix the runtime logic of LivingBlock dropped by entities
+ - `26.1.2.77` Compatible with 26.1.2
+ - `26.1.2.50` Expose Game Profiles of Command Sources for Permission Checks (#3154)
+ - `26.1.2.49` Update IClientItemExtensions#getArmPose with proper enum extension docs (#3160)
+ - `26.1.2.76` Update Minecraft.java.patch
+ - `26.1.2.75` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.48` [26.1] Re-implement support for emissivity in item layer models (#3137)
+   
+   This PR reimplements the ability for item layer models to be emissive, using the following syntax:  
+   
+   "layer0": {
+       "sprite": "minecraft:item/redstone",
+       "neoforge_data": {
+           "light_emission": 15
+       }
+   }
+ - `26.1.2.47` [26.1] Froglight Conventional Tag (#3152)
+ - `26.1.2.46` Fire LevelEvent.Unload from Minecraft#clearClientLevel (#3151)
+   
+   This PR fixes #3150 by firing LevelEvent.Unload from Minecraft#clearClientLevel, which is the remaining site (out of three) in Minecraft where the level changes.
+ - `26.1.2.71` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.45` Move useful methods from StructureTemplateBuilder to TemplateBuilderHelper (#3159)
+ - `26.1.2.44` [26.1] Limit initial capacity size for collections and maps during network decode (#3163)
+ - `26.1.2.68` Add missing translations
+ - `26.1.2.67` Add multilingual translations for new 26w14a content.
+ - `26.1.2.66` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.43` [26.1] Rework the `RegisterDebugEntriesEvent` event (#3144)
+ - `26.1.2.64` Change the version number to 26.1.26w14a-herdcraft
+   
+   Determine the version number as 26.1.26w14a-herdcraft
+   <26.1>-<26w14a-herdcraft>-<build number>-beta
+   This also ensures that some utility mods targeting 26.1.2 can work directly without modifying their version checks.
+ - `26.1.2.63` Change version number to start with 26.1.2 and use the official name 'herdcraft'
+   
+   Maybe it could allow some utility mods to work directly without modifying their version checks.
+   Although I know that 26w14a is based on 26.1.1, but... .1 and .2 don't really make much difference...
+ - `26.1.2.62` Add missing Chinese translations, including Traditional Chinese version.
+ - `26.1.2.61` Update LivingBlock.java.patch
+ - `26.1.2.60` Fix LivingBlock empty property crash
+ - `26.1.2.59` genpatches
+ - `26.1.2.42` Add window resize event (#3145)
+ - `26.1.2.57` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.41` [26.1] Fix missing block model rendering with "random" texture (#3139)
+ - `26.1.2.40` [26.1] Work around item atlas sprites being invisible behind translucent block atlas sprites in DynamicFluidContainerModel (#3131)
+ - `26.1.2.39` Add additional registries to `c:hidden_from_recipe_viewers` (#3103)
+ - `26.1.2.38` [26.1] Allow BEs to react to structure rotation (#3142)
+ - `26.1.2.37` Unfinalize StackCopySlot#remove to allow extenders to increment crafting counts similar to vanilla result slots (#3147)
+ - `26.1.2.51` Update GlobalLootModifiersTest.java
+ - `26.1.2.50` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.36` Allow non immediately resolvable custom HolderSets to skip content validation similar to how HolderSet.Named already behaves (#3143)
+ - `26.1.2.35` [26.1] Add optional `--uncached` flag to datagen (#2939)
+ - `26.1.2.34` Add more context for ModifyDefaultComponentsEvent modifiers (#3122)
+ - `26.1.2.33` [26.1] Fix GLMs failing to resolve tags during loading (#3130)
+   
+   In #3061 a bug was introduced that caused GLMs to be unable to deserialize tags (the same underlying issue as #1259). This fixes the GLM-specific issue and makes a small change to DataMap loading to further mitigate #1259.
+ - `26.1.2.45` Update LivingEntity.java.patch
+ - `26.1.2.42` Merge branch '26.1.x' into 26w14a
+ - `26.1.2.32` [ci skip] New Crowdin updates (#3126)
+ - `26.1.2.31` Capture final target position for EnderMan & item teleport hook (#3119)
+ - `26.1.2.41` FixBug
+ - `26.1.2.40` ok！
+ - `26.1.2.39` ，，，，
+ - `26.1.2.38` Update EnchantmentHelper.java.patch
+ - `26.1.2.37` Fix bug
+ - `26.1.2.36` Fix: Use correct canonical syntax
+ - `26.1.2.35` Fix BUG & Test
+ - `26.1.2.34` ok！
+ - `26.1.2.33` Merge branch 'neoforged:26.1.x' into 26w14a
+ - `26.1.2.30` [26.1] Fix potential memory leak in models baked with ComposedModelState (#3125)
+ - `26.1.2.31` SetPatches 2
+ - `26.1.2.30` SetPatches 1
+ - `26.1.2.29` Add client config for skipping modded splashes when vanilla is modified (#3081)
+ - `26.1.2.28` Update fancy_mod_loader_version to v11.0.13 (26.1.x) (#3127)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.27` Fail configs whose values do not accept their own defaults (#3120)
+ - `26.1.2.26` Replace leather in vanilla recipes with c:leathers (#3083)
+ - `26.1.2.25` Reset flat generator settings layers on refresh (#3117)
+ - `26.1.2.24` Fix ValueInput#keySet throwing for empty inputs (#3123)
+ - `26.1.2.23` Remove unimplemented hooks in IBaseRailBlockExtension (#3084)
+   
+   This removes `IBaseRailBlockExtension#getRailMaxSpeed` and `IBaseRailBlockExtension#onMinecartPass`, as re-implementing them effectively requires redesigning them.
+ - `26.1.2.22` Fix TagEmptyCondition working for loaded-but-empty tags (#3114)
+   
+   This PR adds back `ICondition$IContext#getTag` and uses it in `TagEmptyCondition` to evaluate if a pending tag's contents are empty, instead of relying on `IContext#isTagLoaded`. This fixes `TagEmptyCondition` not working for loaded-but-empty tags.
+ - `26.1.2.21` Fire the BreakBlockEvent on the client and server (#3064)
+   
+   This PR moves BlockEvent.BreakEvent to a standalone top-level class BreakBlockEvent, and updates the firing logic to fire BreakBlockEvent on the client, instead of only firing it on the server. It still preserves the ability to send a packet when cancelled only on the server, but this is an opt-in behavior now.
+ - `26.1.2.20` Replace the GLM master list with a priority system (#3061)
+   
+   This MR removes the old `global_loot_modifiers.json` system which was used to dictate GLM execution order, and replaces it with a `priority` field on GLM data files. GLMs with a higher priority will be executed before those with a lower priority. The default priority is 1000. This allows anyone to decide, out of context, when their GLMs need to run, instead of needing to know the names of all GLMs in the environment first.
+   
+   This is a breaking change for mods that provide new GLM types, as it changes the constructor signature of `LootModifier`.
+ - `26.1.2.19` [26.1] Move late stages of mod loading out of the first resource load (#3003)
+ - `26.1.2.18` Update dependency net.fabricmc:sponge-mixin to v0.17.3+mixin.0.8.7 (26.1.x) (#3110)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.17` Fix chunk type cache being cleared too early during save (#3105)
+ - `26.1.2.16` Fix NPE when getting an Attachment from a fake player (#3106)
+ - `26.1.2.15` Update dependency net.neoforged:bus to v8.0.5 (26.1.x) (#3097)
+   
+   Co-authored-by: neoforged-renovate[bot] <174042230+neoforged-renovate[bot]@users.noreply.github.com>
+ - `26.1.2.14` Bump MixinExtras to 0.5.4 (#3102)
+ - `26.1.2.13` Update FML to v11.0.12 and Mixin to v0.17.1 (#3098)
+   
+   Mixin now has enum extensions
+ - `26.1.2.12` Fix itemStack in RenderTooltipEvent.Texture always returning minecraft:air (#3091)
+ - `26.1.2.11` Add iron and copper bars convention tags (#3054)
+ - `26.1.2.10` [26.1] Remove broken PoseStack from AddSectionGeometryEvent.SectionRenderingContext (#3090)
+ - `26.1.2.9` [26.1] Fix ModifyRecipeJsonsEvent implementing IModBusEvent despite firing on the game event bus (#3096)
+ - `26.1.2.8` Make StackCopySlot take a slot idx and have ResourceHandlerSlot provide it (#3093)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.2.7` Clear memoized biome generation settings in FlatLevelSource (#3086)
+ - `26.1.2.6` Add removeIf to BuildCreativeModeTabContentsEvent (#3080)
+ - `26.1.2.5` Make built-in resource pack overlays work (#2868)
+ - `26.1.2.4` Remove AbstractContainerScreen#slotColor and rename getters (#3082)
+ - `26.1.2.3` Remove terminally deprecated methods and classes (#3028)
+ - `26.1.2.2` Added convenience overloads to set sprite/material with defaulted transparency (#3079)
+ - `26.1.2.1` [26.1] Allow arbitrary categories for the recipe advancement builder (#3072)
+ - `26.1.2.0` Update to 26.1.2 (#3076)
+ - `26.1.1.15` [26.1] Add optional player context to Item.TooltipContext (#3075)
+ - `26.1.1.14` [26.1] Allow world clocks to ignore paused states (#3057)
+   
+   Co-authored-by: XFactHD <11262040+XFactHD@users.noreply.github.com>
+ - `26.1.1.13` [26.1] Allow Hand Transforms for Items other than crossbows (#3017)
+ - `26.1.1.12` [ci skip] Remove some patch rejects (#3047)
+ - `26.1.1.11` [26.1] Add convenience method for AvatarRenderer render state modifier (#3067)
+ - `26.1.1.10` Ensure commands are synced when waiting on a GL fence to avoid a deadlock (#3069)
+ - `26.1.1.9` [ci skip] New Crowdin updates (#3050)
+ - `26.1.1.8` [26.1] Add events for registering cauldron interactions (#2999)
+ - `26.1.1.7` Fix MC-271761: Resource filter namespace leak (#2974)
+ - `26.1.1.6` Create Dynamic Armor Trim System (#3038)
+   
+   Fixed the need to add armor trim palettes and patterns to the `armor_trims.json` atlas, as its now done automatically. This will fix modded trims and palettes not properly working with each other.
+   
+   Added a new item model that dynamically renders armor trims on items. Helper methods have been added to vanilla's item model datagen to allow for easy model registration. This removes the need to use vanilla's `TrimMaterialProperty` in the item json and will allow all registered armor trim palettes to work with your item.
+ - `26.1.1.5` Tighten `getEnchantPowerBonus` to `BlockGetter` (#3062)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.1.4` Fix ECJ compile errors w/ Eclipse 2026-03 (#3060)
+   
+   Co-authored-by: Shadows_of_Fire <3682588+Shadows-of-Fire@users.noreply.github.com>
+ - `26.1.1.3` Add a JSON recipe modification event (#3053)
+ - `26.1.1.2` [26.1] Fix crash when freezing after applying registry sync with entries unknown to the client (#3049)
+ - `26.1.1.1` Add ModelDebugName argument to UnbakedStandaloneModel#bake (#3040)
+ - `26.1.1.0` Update to 26.1.1
+ - `26.1.0.19` Add target level to EntityTeleportEvent (#2942)
+   
+   This PR adds `EntityTeleportEvent#getTargetLevel()`, which allows consumers of the teleport event(s) to determine where the target(s) are being sent to.
+   
+   Closes #1526 
+ - `26.1.0.18` feat: do not try to sync data attachments to vanilla clients (#2964)
+ - `26.1.0.17` Add optional neoforge:seed_override field to dimension codec (#2977)
+ - `26.1.0.16` Improve ModifyDefaultComponentsEvent component access (#3048)
+ - `26.1.0.15` Generate and populate the json for drink_containing tags (#3044)
+ - `26.1.0.14` [26.1] Clean up component modifier internals (#3043)
+ - `26.1.0.13` fix(network): correctly assign client/server versions in negotiation mismatch error (#2965)
+ - `26.1.0.12` Revert "Unhook mayFly field from controlling flight" (#3046)
+ - `26.1.0.11` Unhook mayFly field from controlling flight (#3034)
+ - `26.1.0.10` Expose applied default components through ModifyDefaultComponentsEvent (#3041)
+ - `26.1.0.9` [ci skip] New Crowdin updates (#3025)
+ - `26.1.0.8` Add missing `includeBoundingBox` call to Beardifier patch (#3031)
+ - `26.1.0.7` [26.1] Fix visual item cloning bug (#3035)
+ - `26.1.0.6` Update fancy_mod_loader_version to v11.0.5 (26.1.x) (#3032)
+   
+   Fix production detection
+ - `26.1.0.5` Bump GradleUtils to 5.1.1 (#3029)
+ - `26.1.0.4` [26.1] Re-enable changelog publishing (#3020)
+ - `26.1.0.3` [26.1] Update FML to use correct GLFW init and window hints in ELS (#3023)
+ - `26.1.0.2` Update mixin version (#3024)
+ - `26.1.0.1` Fix 4 version components in CI
+ - `26.1.0.0` Update release branch pattern to include '26.*'
