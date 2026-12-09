@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.2.142-26.1.2-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.142-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.142-26.1.2-NeoFobric.jar",
+          "size": 447921,
+          "sha512": "7c796b4527cdc939754a9a6b9db9fb6d2a6b76e7c64b146160ae4d4de779a748d808b40350a1c785f499a51bfbd414d2afcececbeadebf6f9ea338d710c64ce9",
+          "sha256": "d9ab7931f02c6c761c91ce5b8a82dfe22555883e8316967aeb511342772107d9",
+          "sha1": "ce6d3de16e6c888bc24b3df93775805ee7cee46c",
+          "md5": "534773c614298ae36de0a86c57d40bdf"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.142-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.142-26.1.2-NeoFobric.jar",
+          "size": 447921,
+          "sha512": "7c796b4527cdc939754a9a6b9db9fb6d2a6b76e7c64b146160ae4d4de779a748d808b40350a1c785f499a51bfbd414d2afcececbeadebf6f9ea338d710c64ce9",
+          "sha256": "d9ab7931f02c6c761c91ce5b8a82dfe22555883e8316967aeb511342772107d9",
+          "sha1": "ce6d3de16e6c888bc24b3df93775805ee7cee46c",
+          "md5": "534773c614298ae36de0a86c57d40bdf"
+        }
+      ]
+    }
+  ]
+}
