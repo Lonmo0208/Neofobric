@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.3.0.126-26.3-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.3.0.126-26.3-NeoFobric.jar",
+          "url": "fabricbridge-26.3.0.126-26.3-NeoFobric.jar",
+          "size": 469250,
+          "sha512": "0909b14bfde29bb53086dc4f4a1ee1b94c284d47139a0001b5c343abf3307fdd358a780e8990f4459c5a91c1c3973e709d54856bd5b0439a57a1713b5aa572c2",
+          "sha256": "446667b4c89652b91463a7dfdc7d69d0c38dab76988bb8dc04f038d1f311078c",
+          "sha1": "a0c79ed70c67520fad422c9ebae750c5e096f304",
+          "md5": "607232a196224a66095712ee7181c60c"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.3.0.126-26.3-NeoFobric.jar",
+          "url": "fabricbridge-26.3.0.126-26.3-NeoFobric.jar",
+          "size": 469250,
+          "sha512": "0909b14bfde29bb53086dc4f4a1ee1b94c284d47139a0001b5c343abf3307fdd358a780e8990f4459c5a91c1c3973e709d54856bd5b0439a57a1713b5aa572c2",
+          "sha256": "446667b4c89652b91463a7dfdc7d69d0c38dab76988bb8dc04f038d1f311078c",
+          "sha1": "a0c79ed70c67520fad422c9ebae750c5e096f304",
+          "md5": "607232a196224a66095712ee7181c60c"
+        }
+      ]
+    }
+  ]
+}
