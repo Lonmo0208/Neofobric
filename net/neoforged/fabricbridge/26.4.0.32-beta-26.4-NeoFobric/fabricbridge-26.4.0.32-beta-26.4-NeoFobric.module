@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.4.0.32-beta-26.4-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.0.32-beta-26.4-NeoFobric.jar",
+          "url": "fabricbridge-26.4.0.32-beta-26.4-NeoFobric.jar",
+          "size": 468489,
+          "sha512": "1d2e0972c57bcaa50197cb98dd1f1fa4b1a31f4c3fb0c0349967489e70e115472775d5f04af3e62eaccd9662737499b024c40f8c6cebbbb386a8215184bacc3c",
+          "sha256": "20a9fa022253c3635feeeef999e6f846bb5d9e1ba455d442b445262a5e0c4373",
+          "sha1": "480edfcf957614a56568c792682fc02fef50e37d",
+          "md5": "d8e200184d91b238b160292052e3f1dc"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.0.32-beta-26.4-NeoFobric.jar",
+          "url": "fabricbridge-26.4.0.32-beta-26.4-NeoFobric.jar",
+          "size": 468489,
+          "sha512": "1d2e0972c57bcaa50197cb98dd1f1fa4b1a31f4c3fb0c0349967489e70e115472775d5f04af3e62eaccd9662737499b024c40f8c6cebbbb386a8215184bacc3c",
+          "sha256": "20a9fa022253c3635feeeef999e6f846bb5d9e1ba455d442b445262a5e0c4373",
+          "sha1": "480edfcf957614a56568c792682fc02fef50e37d",
+          "md5": "d8e200184d91b238b160292052e3f1dc"
+        }
+      ]
+    }
+  ]
+}
