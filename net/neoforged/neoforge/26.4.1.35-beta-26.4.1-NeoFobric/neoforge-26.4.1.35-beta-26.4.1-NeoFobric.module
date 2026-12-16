@@ -26,11 +26,11 @@
         {
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-sources.jar",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-sources.jar",
-          "size": 2204659,
-          "sha512": "ce40c3c6ed45cf30a3420f00b23a56e4196a373c5cd4e4be7443b9148e7b9a661b25eb372161d0660c3f2c06f204ec2be2307871cb6e68dc2fb1a20371ba3c9a",
-          "sha256": "57173d20ca17e099f29c8ba6b0baef0e36de63682e2d1b11ce6e233369604275",
-          "sha1": "0f6d850caeb5ac62620770a54bfae825a31a929c",
-          "md5": "7842768dbf9da5245f7f56290b8e0703"
+          "size": 2204580,
+          "sha512": "ac73940b5a0d75cfd8d9d1a22730fca2b5c60fa0f6d1c41e320203c32939163252f8ae43bb0c32e593be854a5054995ebec8bc093d1bd793a21570adbc9052cb",
+          "sha256": "7ba2153395b4ffb8261e9c5e3a0ab548bf3203f69efc4e6749ad57ed4228c655",
+          "sha1": "d2dbc60f4eab9b182507427f851a24e2120d4192",
+          "md5": "a6a6cc9251dd09e9d7ba0a2ba1087ccb"
         }
       ]
     },
@@ -45,7 +45,7 @@
           "group": "net.neoforged",
           "module": "neoform",
           "version": {
-            "requires": "26.4.1-rc-3-1"
+            "requires": "26.4.1-rc-4-1"
           },
           "requestedCapabilities": [
             {
@@ -60,11 +60,11 @@
         {
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-userdev.jar",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-userdev.jar",
-          "size": 4106947,
-          "sha512": "ebde6ef5d23dd8ca7330032bf39b1710f1e508d7d1064d689ddb46c0af487ad8487af14aa727b0e883ed6a1e1d347baf4cf1495db9ee365ef2dd3f0c2a5ef46c",
-          "sha256": "09222a3ad83dd76fdd95bc34785adccec09c23e8f323d7a96bfa6da7e310f717",
-          "sha1": "59bc0df94e989c8e5f7e48b7d02c6f0b0c12f13d",
-          "md5": "47809b260aa786477bcf3602dabeb3f1"
+          "size": 4105455,
+          "sha512": "ad432bcf774dc96fd3da15f183337603bb7b7d4f7330118b329dcac02b806b5620ef5d481d9d1dd50b2e95d8c88578d4b208d441743ddb3847ccddbfbf821a75",
+          "sha256": "db4a137858bf04e7a93f2aa94dab239e8a01c14726e8ab70564823659890a8cc",
+          "sha1": "af0066c3d54135bd89cc7c691c41582cf74a41b7",
+          "md5": "e2a4311f2bc2e7838f29f8ee6fe697ff"
         }
       ],
       "capabilities": [
@@ -86,10 +86,10 @@
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-moddev-config.json",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-moddev-config.json",
           "size": 7209,
-          "sha512": "37fa826447f0e2adc649d2f9f61ea69f2941a02738dac5083ce49da17acb523aa0819a999ce9b7ecb834602094ff695a303c05daf58a1f6a32ed147f286a8822",
-          "sha256": "d86875c90acff2a17c758a8eef657ce1e45a08eeb146974b7476c5b58b0c7208",
-          "sha1": "486e918a4e1695016888b33fc8d2ab6a4f1eaf9b",
-          "md5": "5c60ba0e17692d2691e0a8607cc2f83e"
+          "sha512": "0e2967040ca722433f10d22ca4e3755e944638790a6b8e8c81b56925a4f3b3a487d34e5145961ced4550b192e6583ffa7168f8867d9670676961585fbaaade6c",
+          "sha256": "1c4de9f47f1564e8530ae54f6a88563fc6b483e830bf1a7d9306b3080773a8a9",
+          "sha1": "4fd12b1f830e667258ace9ff283b7f63c7d17c38",
+          "md5": "bbadf29c694e7aa8bdbae6dd3f422da6"
         }
       ],
       "capabilities": [
@@ -112,11 +112,11 @@
         {
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-installer.jar",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-installer.jar",
-          "size": 13762904,
-          "sha512": "948288d2db773dbc7da9c081da5c76730dac308b10bbfe49946da51529274b3efbb650614b7994fa7f9eea96aeac86fb6975a539322c567c9a62ccaa2c76c01b",
-          "sha256": "8c67ea399f29137d9ce77cd3c17cf9c5375833a1e052d0f0e98559d3d3fb8136",
-          "sha1": "3aba0e84c3b7d5f274bc354add210d85b341e5e2",
-          "md5": "cc360e8aaacc792b68f36379eea890ec"
+          "size": 13760008,
+          "sha512": "41c02aa8ba50b1ec0514a045ee02a2ec0242698de5eefc0aa84114af2c2a14dc768e266cab5ceb130380881203998ce24e37d32d0544567b1d3fd8e1821e83b2",
+          "sha256": "40fa2ff0345a21e8f65d0da3120caeff1d4e5db3b7ba6d8ff187bcd68cb0605b",
+          "sha1": "8c65ad7c2c6501def6c038c00ffd86c2addd2cd3",
+          "md5": "0ab5a6283adc151da8c28b9b2353c3b7"
         }
       ],
       "capabilities": [
@@ -140,11 +140,11 @@
         {
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-universal.jar",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-universal.jar",
-          "size": 7394333,
-          "sha512": "be2af4243e31885086edf35a6be88921a4f9148d243117fd417523b947f24a943303a210d03d0f268c1f380267607312c3d0cc55dda1681722c85ff212da6a30",
-          "sha256": "0370e9ec011ea83c8996ae451a1f20bdcf7295510653b02798c4097de9661f7d",
-          "sha1": "2986b67b576a23fd681924d8e27295e686449f06",
-          "md5": "94a8c394e5548ca12f910de7ccd3aaaa"
+          "size": 7392764,
+          "sha512": "7c557fa229952a042db455dd69c564b9ef0a2a96170efcef7c55645b472e0ee1a17fafc775b8595da0f985245f640bb256aed81fe8e8d8a6d68b80bb4f45799f",
+          "sha256": "f04d17cabe404b35bd17f02876c5e2ef68b8a347de9fa86ccb015fc202e6c074",
+          "sha1": "958c81d8260d7134210c2f178fe508de219dfe6e",
+          "md5": "6d7b46e34d3ee33b82d1e09d5c040563"
         }
       ]
     },
@@ -366,7 +366,7 @@
           "group": "net.neoforged",
           "module": "neoform",
           "version": {
-            "requires": "26.4.1-rc-3-1"
+            "requires": "26.4.1-rc-4-1"
           },
           "excludes": [
             {
@@ -602,7 +602,7 @@
           "group": "net.neoforged",
           "module": "neoform",
           "version": {
-            "requires": "26.4.1-rc-3-1"
+            "requires": "26.4.1-rc-4-1"
           },
           "excludes": [
             {
@@ -676,11 +676,11 @@
         {
           "name": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-changelog.txt",
           "url": "neoforge-26.4.1.35-beta-26.4.1-NeoFobric-changelog.txt",
-          "size": 196262,
-          "sha512": "f62d54ebb9e45a1e8d6269c62ee713c86538f7262ddc7dcd6857e016eaa85a7e3cf9cee8b16ca4fa9c890baf36a58d5523ee2cc34282049179a154716628dc3b",
-          "sha256": "72ba51ed4482187c262041d44e204969bb353a29868d8d31bb600125072a03ca",
-          "sha1": "3b06d624910f77fbc13b5234dd4985ea7c239a56",
-          "md5": "9cc5fdc8dfdbcd46e3b1be177786bef1"
+          "size": 196492,
+          "sha512": "1da555a2f4c2289277518ac7b30340208eaa9932eaed375aed2d5b4ef0ad6ff76c9a159730454b1cc413834ebcf99cc15912e38f2566e80dad8c7c836a6dec76",
+          "sha256": "8ef0f547d3265536db99ec9185808e7d17e13c6a5ced287a0cf5820da3be8427",
+          "sha1": "0a336823d3d9818d4961d38b45e683f01eb012e2",
+          "md5": "6b22c24d9ed1b7ae62fb9037ab671c05"
         }
       ]
     }

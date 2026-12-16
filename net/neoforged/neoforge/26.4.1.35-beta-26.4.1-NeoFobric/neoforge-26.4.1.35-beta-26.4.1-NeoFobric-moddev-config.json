@@ -1,6 +1,6 @@
 {
   "spec": 2,
-  "mcp": "net.neoforged:neoform:26.4.1-rc-3-1@zip",
+  "mcp": "net.neoforged:neoform:26.4.1-rc-4-1@zip",
   "ats": "ats/",
   "binpatches": "patches.lzma",
   "binpatcher": {

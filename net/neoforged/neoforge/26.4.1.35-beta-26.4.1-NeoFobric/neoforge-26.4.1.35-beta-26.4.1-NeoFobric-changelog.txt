@@ -1,3 +1,5 @@
+ - `26.4.1.36.0-beta` Up to rc4
+ - `26.4.1.35.2-beta` Merge remote-tracking branch 'upstream/l10n_26.4.x' into 26.4.x-Neoforbic/dev
  - `26.4.1.35.0-beta` feat: release 26.4.1.35-beta
  - `26.4.0.34.2-beta` fix: bring the Fabric API test suites up on 26.4
    
@@ -308,6 +310,10 @@
    
    dev smoke test (Fabric API 0.169.3+26.4.1, fabric-loader 0.20.1.1) reaches the
    main menu: registries freeze after the second bootstrap, sound engine starts.
+ - `26.3.0.145` New translations messages.json (Chinese Simplified)
+   
+   [ci skip]
+   [ci skip]
  - `26.3.0.144` [26.4] Move data provider mod ID handling to PackOutput (#3833)
  - `26.3.0.143` [26.4] Pass level and pos to getParticleMaterial for block suffocation overlay (#3787)
  - `26.3.0.142` [26.4] Fix LivingEntity#checkFallDamage returning early on addLandingEffects (#3786)

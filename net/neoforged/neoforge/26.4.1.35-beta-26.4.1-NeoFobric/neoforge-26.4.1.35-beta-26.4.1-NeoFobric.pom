@@ -24,7 +24,7 @@
   <scm>
     <connection>scm:git:git://github.com/NeoForged/NeoForge.git</connection>
     <developerConnection>scm:git:git@github.com:NeoForged/NeoForge.git</developerConnection>
-    <tag>26.4.1.35-beta</tag>
+    <tag>26.4.1.36-beta</tag>
     <url>https://github.com/NeoForged/NeoForge</url>
   </scm>
   <issueManagement>
@@ -35,7 +35,7 @@
     <dependency>
       <groupId>net.neoforged</groupId>
       <artifactId>neoform</artifactId>
-      <version>26.4.1-rc-3-1</version>
+      <version>26.4.1-rc-4-1</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
