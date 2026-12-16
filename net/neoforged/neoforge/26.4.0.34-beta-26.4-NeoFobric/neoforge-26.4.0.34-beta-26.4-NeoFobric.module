@@ -112,11 +112,11 @@
         {
           "name": "neoforge-26.4.0.34-beta-26.4-NeoFobric-installer.jar",
           "url": "neoforge-26.4.0.34-beta-26.4-NeoFobric-installer.jar",
-          "size": 14497965,
-          "sha512": "9ce29fb0b30ed65e6a4271798adb4e0bea57fb7844dc16fb611dbb36a7e8030151c94a7ef647e5eca31543154e39f70d79044766af3f571b4924a7ed6ab4d9a3",
-          "sha256": "3a573ac8917700b81c1cd2bef600cb45716ce1807aa87b7fa71479a9ea78ea10",
-          "sha1": "12ac24f470804c7eeecb87f32d947971c7692d7a",
-          "md5": "9d7ede15f81e0a916cc1f9a21f50f481"
+          "size": 13760014,
+          "sha512": "00469523eed77a51141e3a78e855cba3a758fb175542d38276a9425988829bf91c4b1094457061cf6f3f870cc7ec15d90312a293e70136c669902b17f43efdba",
+          "sha256": "f73cbbee6c06ff91162805315e7a9f60667da77bcd11b817a1734c2c5bcb00b5",
+          "sha1": "86b9b1e1eff73c2eb80033e51371acf4740cc24b",
+          "md5": "b93ff46785bd246a9dfb6381f426b534"
         }
       ],
       "capabilities": [
@@ -676,11 +676,11 @@
         {
           "name": "neoforge-26.4.0.34-beta-26.4-NeoFobric-changelog.txt",
           "url": "neoforge-26.4.0.34-beta-26.4-NeoFobric-changelog.txt",
-          "size": 195305,
-          "sha512": "343638b8bddc04f8c8600e24468f2cccbee3ee32acce9b83ff8dbeee2ac7aadd89e8e326442dc4df834ddc66adbecb8dc63ca2a13d5f3ede7915047418c60a50",
-          "sha256": "765dd84ce03a8eea194d6d0bf2cc7ab982dcd9fa08e28a9aae1c45f1b022dc67",
-          "sha1": "2ab4d79d665f48bba08667f8bce6e6bae47ac195",
-          "md5": "8cb7e8337bba1b9e7efee3a4eda98ce3"
+          "size": 195415,
+          "sha512": "15d306c62e0c5eb87067cf82359cc63e6cdfdefa8e1d01940512bf3c6ab340a40d0d867a5e2680a5718b6a488f6d39fe07966b18524e9a2206f1669f42771706",
+          "sha256": "4ff50366578cdba7acbc351760fcac4747c25c8ef683433e1d48e21d90b7c3fe",
+          "sha1": "2562466002f34a037f6e0260633175dbc575b749",
+          "md5": "f2646f759e2a9f28e6f158206145047e"
         }
       ]
     }
