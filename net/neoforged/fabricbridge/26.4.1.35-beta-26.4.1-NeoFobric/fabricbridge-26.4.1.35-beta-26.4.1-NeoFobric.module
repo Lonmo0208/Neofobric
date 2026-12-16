@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.4.1.35-beta-26.4.1-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.1.35-beta-26.4.1-NeoFobric.jar",
+          "url": "fabricbridge-26.4.1.35-beta-26.4.1-NeoFobric.jar",
+          "size": 477915,
+          "sha512": "394f46eb95044c6ac1802bb449b51a7f1bc6ce209e5d9eca6fb6280f151c586b2bb86477680b51cd553c8918930e722e33b10b58d34f58fa5edbdff01bb8d5b7",
+          "sha256": "643872030094ebc5573a8f7fcacc9265ce05e3e7ce9b66112b0c9f261a1d6446",
+          "sha1": "552f8b092f44fe2b54e79e55ef0c56cecd149ee9",
+          "md5": "59bd4c2fd3730bd6700fe674c0965eb9"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.1.35-beta-26.4.1-NeoFobric.jar",
+          "url": "fabricbridge-26.4.1.35-beta-26.4.1-NeoFobric.jar",
+          "size": 477915,
+          "sha512": "394f46eb95044c6ac1802bb449b51a7f1bc6ce209e5d9eca6fb6280f151c586b2bb86477680b51cd553c8918930e722e33b10b58d34f58fa5edbdff01bb8d5b7",
+          "sha256": "643872030094ebc5573a8f7fcacc9265ce05e3e7ce9b66112b0c9f261a1d6446",
+          "sha1": "552f8b092f44fe2b54e79e55ef0c56cecd149ee9",
+          "md5": "59bd4c2fd3730bd6700fe674c0965eb9"
+        }
+      ]
+    }
+  ]
+}
