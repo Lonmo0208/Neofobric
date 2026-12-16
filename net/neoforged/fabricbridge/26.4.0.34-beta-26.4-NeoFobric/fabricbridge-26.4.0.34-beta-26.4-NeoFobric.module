@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.4.0.34-beta-26.4-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.0.34-beta-26.4-NeoFobric.jar",
+          "url": "fabricbridge-26.4.0.34-beta-26.4-NeoFobric.jar",
+          "size": 476478,
+          "sha512": "faae156df3c9b1b707478f698dc9d30e0a22a854886150484a448f04a40503b6a3d8562b0f8c3335b5fb113d9aebb9f05f26fb5043a24a083455eac01f9c2520",
+          "sha256": "9e8491618a9d1d7c0fbefa01de17cd48df101d1806d6e9308b027a9eb019195d",
+          "sha1": "de4518179ba70f2c53dbf21718e86a5300ce92a9",
+          "md5": "4904839f44ba7e743fdfde898273f72e"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.0.34-beta-26.4-NeoFobric.jar",
+          "url": "fabricbridge-26.4.0.34-beta-26.4-NeoFobric.jar",
+          "size": 476478,
+          "sha512": "faae156df3c9b1b707478f698dc9d30e0a22a854886150484a448f04a40503b6a3d8562b0f8c3335b5fb113d9aebb9f05f26fb5043a24a083455eac01f9c2520",
+          "sha256": "9e8491618a9d1d7c0fbefa01de17cd48df101d1806d6e9308b027a9eb019195d",
+          "sha1": "de4518179ba70f2c53dbf21718e86a5300ce92a9",
+          "md5": "4904839f44ba7e743fdfde898273f72e"
+        }
+      ]
+    }
+  ]
+}
