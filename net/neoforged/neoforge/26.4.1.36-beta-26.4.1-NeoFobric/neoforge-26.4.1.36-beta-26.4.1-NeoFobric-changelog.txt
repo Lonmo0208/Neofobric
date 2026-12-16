@@ -1,4 +1,13 @@
- - `26.4.1.36.0-beta` feat: release 26.4.1.36-beta
+ - `26.4.1.36.0-beta` fix: restore vanilla block-coordinate heightmap priming on 26.4.1
+   
+   The rc3 port added a Heightmap patch that replaced the deprecated
+   getHighestSectionPosition() (a block Y coordinate) with
+   getHighestFilledSectionIndex() (a section index). Adding 16 to a section
+   index starts the priming scan far below the surface, so surface heightmaps
+   reported underground positions and surface vegetation features (trees,
+   grass, flowers) were not placed. Remove the patch; vanilla's call is
+   correct.
+ - `26.4.1.35.5-beta` feat: release 26.4.1.36-beta
  - `26.4.1.35.4-beta` fix: pick the running build's patched game for mixin target resolution
    
    The installed patched game directory is named after the platform version,
