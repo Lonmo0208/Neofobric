@@ -1,4 +1,5 @@
- - `26.4.0.34.0-beta` fix: normalise text resources in the fabric-loader fat jar for reproducible hashes
+ - `26.4.0.34.0-beta` fix: pin UTC when normalising fabric-loader jar timestamps
+ - `26.4.0.32.12-beta` fix: normalise text resources in the fabric-loader fat jar for reproducible hashes
  - `26.4.0.32.11-beta` fix: use the Pages Maven repository in the installer and publish the fabric-loader jar
  - `26.4.0.32.10-beta` feat: release 26.4.0.34-beta
  - `26.4.0.32.9-beta` Merge remote-tracking branch 'upstream/26.4.x' into 26.4-Neoforbic
