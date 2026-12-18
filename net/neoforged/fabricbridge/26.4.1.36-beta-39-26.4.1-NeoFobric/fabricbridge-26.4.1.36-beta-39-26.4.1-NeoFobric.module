@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.4.1.36-beta-39-26.4.1-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.1.36-beta-39-26.4.1-NeoFobric.jar",
+          "url": "fabricbridge-26.4.1.36-beta-39-26.4.1-NeoFobric.jar",
+          "size": 601302,
+          "sha512": "eb9a45f9bd58916b6d092263b9ba74e532f27a6689460aedee946c6878a42eec33556551e55095e37a7061539469b89068ef9733941bb1f75e58e9efb9d72205",
+          "sha256": "a17fbe058f3e4386ee7dec5cffa0daad8253adef6457724ef3ad59a7d5d6f9ad",
+          "sha1": "3d9b745afd7a2cf31f02929b026648978d6d1dbc",
+          "md5": "0786839e51d9d12edda650f2a5690ef4"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.4.1.36-beta-39-26.4.1-NeoFobric.jar",
+          "url": "fabricbridge-26.4.1.36-beta-39-26.4.1-NeoFobric.jar",
+          "size": 601302,
+          "sha512": "eb9a45f9bd58916b6d092263b9ba74e532f27a6689460aedee946c6878a42eec33556551e55095e37a7061539469b89068ef9733941bb1f75e58e9efb9d72205",
+          "sha256": "a17fbe058f3e4386ee7dec5cffa0daad8253adef6457724ef3ad59a7d5d6f9ad",
+          "sha1": "3d9b745afd7a2cf31f02929b026648978d6d1dbc",
+          "md5": "0786839e51d9d12edda650f2a5690ef4"
+        }
+      ]
+    }
+  ]
+}
