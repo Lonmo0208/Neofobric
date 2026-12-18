@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged",
+    "module": "fabricbridge",
+    "version": "26.1.2.144-26.1.2-NeoFobric",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.144-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.144-26.1.2-NeoFobric.jar",
+          "size": 563650,
+          "sha512": "dba044ccf9b639255991686c97bbb94a441acf90c359ebd80a8b9517d9ae6685883ae0c7a00b9123cb45564dd1e6b4aac2d6bd2d99850adecc4e5457633fb632",
+          "sha256": "2bdfc8642acc3a7a3327ded2570724a4ed14f60a6779e0eee5a796481f23c2f6",
+          "sha1": "4a048295a7b42c4e5db29ec8fb32424b2cf37343",
+          "md5": "545289f001a86ec39f4bfa9c3188d9bb"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "fabricbridge-26.1.2.144-26.1.2-NeoFobric.jar",
+          "url": "fabricbridge-26.1.2.144-26.1.2-NeoFobric.jar",
+          "size": 563650,
+          "sha512": "dba044ccf9b639255991686c97bbb94a441acf90c359ebd80a8b9517d9ae6685883ae0c7a00b9123cb45564dd1e6b4aac2d6bd2d99850adecc4e5457633fb632",
+          "sha256": "2bdfc8642acc3a7a3327ded2570724a4ed14f60a6779e0eee5a796481f23c2f6",
+          "sha1": "4a048295a7b42c4e5db29ec8fb32424b2cf37343",
+          "md5": "545289f001a86ec39f4bfa9c3188d9bb"
+        }
+      ]
+    }
+  ]
+}
