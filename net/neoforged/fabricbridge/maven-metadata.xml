@@ -3,11 +3,11 @@
   <groupId>net.neoforged</groupId>
   <artifactId>fabricbridge</artifactId>
   <versioning>
-    <latest>26.4.1.36-beta-38-26.4.1-NeoFobric</latest>
-    <release>26.4.1.36-beta-38-26.4.1-NeoFobric</release>
+    <latest>26.3.0.128-26.3-NeoFobric</latest>
+    <release>26.3.0.128-26.3-NeoFobric</release>
     <versions>
-      <version>26.4.1.36-beta-38-26.4.1-NeoFobric</version>
+      <version>26.3.0.128-26.3-NeoFobric</version>
     </versions>
-    <lastUpdated>20261218012219</lastUpdated>
+    <lastUpdated>20261218132245</lastUpdated>
   </versioning>
 </metadata>
