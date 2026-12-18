@@ -1,5 +1,12 @@
+ - `26.4.1.36-beta.0-beta` Merge remote-tracking branch 'upstream/26.4.x' into 26.4.1-Neoforbic
+   
+   # Conflicts:
+   #	patches/net/minecraft/client/renderer/extract/LevelExtractor.java.patch
+ - `26.3.0.158` Allow subclasses of Screen to override nextFocusPath (#3856)
+ - `26.3.0.157` [26.4] Fix BaseFlowingFluid dropping destroyed blocks twice (#3858)
  - `26.4.1.36-beta.0-beta` feat: release 26.4.1.36-beta-39
  - `26.4.1.36-beta.37-beta` fix: warn and load jars with stale signatures
+ - `26.3.0.156` [26.4] Fix break overlay rendering on blocks with conditional translucency based on modeldata (#3842)
  - `26.4.1.36-beta.36-beta` refactor: extract frame type stub planner
  - `26.4.1.36-beta.35-beta` refactor: extract accessor collision planner
  - `26.4.1.36-beta.34-beta` refactor: add TargetSession memo and extract entity constant retarget pass
